@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talk Time: Asking and Answering</title>
+<style>
+:root{
+  --navy:#0b2e4f; --navy2:#123f69; --teal:#0f7d7d; --teal-d:#0b5f5f; --teal-t:#e2f1f1;
+  --amber:#c97a1a; --amber-t:#fbeeda; --cream:#f6f2ea; --paper:#ffffff;
+  --ink:#1c2b36; --grey:#5a6772; --line:#d8cfc0;
+  --green:#2d7a4c; --green-t:#e4f3ea; --red:#b3352c; --red-t:#fbe8e6;
+  /* House stack. Impact is deliberately absent: it is condensed and does not
+     match the other files when Segoe UI Black is missing. Carlito is the
+     metric match for Calibri on Chromebooks and Linux. */
+  --disp:"Segoe UI Black","Arial Black","Segoe UI",Carlito,Calibri,system-ui,sans-serif;
+  --body:Calibri,Carlito,"Segoe UI",Candara,"Helvetica Neue",Arial,sans-serif;
+  --num:Consolas,"Lucida Console","DejaVu Sans Mono","Courier New",monospace;
+  --fs:19px; --bar:60px; --nav:74px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+html{font-size:var(--fs)}
+body{
+  font-family:var(--body); font-size:1rem; color:var(--ink);
+  background:var(--cream); overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
+html.big{--fs:24px}
+#app{display:flex;flex-direction:column;height:100dvh;height:100vh}
+@supports (height:100dvh){#app{height:100dvh}}
+
+/* ---------- top bar ---------- */
+#top{
+  flex:0 0 auto;min-height:var(--bar);background:var(--navy);color:#fff;
+  display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap;
+  padding-top:calc(8px + env(safe-area-inset-top));
+}
+#top .brand{font-family:var(--disp);font-weight:900;font-size:.95rem;letter-spacing:.4px;margin-right:auto;
+  display:flex;align-items:center;gap:8px;min-width:0}
+#top .brand span.mode{color:#f3c98a;font-family:var(--body);font-weight:700;font-size:.85rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{
+  min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:2px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.08);color:#fff;font-family:var(--body);font-weight:700;font-size:.82rem;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.tbtn:hover{background:rgba(255,255,255,.2)}
+.tbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f3c98a;outline-offset:2px}
+.pill{
+  font-family:var(--num);font-weight:700;font-size:.82rem;background:#f3c98a;color:var(--navy);
+  border-radius:999px;padding:7px 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px;
+}
+.pill.badgepill{background:var(--teal);color:#fff;cursor:pointer;border:none;min-height:44px}
+
+/* ---------- main ---------- */
+#main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px 24px}
+.wrap{max-width:1080px;margin:0 auto}
+.wide{max-width:1320px}
+
+/* ---------- nav bar ---------- */
+#nav{
+  flex:0 0 auto;min-height:var(--nav);background:var(--paper);border-top:3px solid var(--line);
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+#nav .tip{flex:1 1 auto;font-size:.85rem;color:var(--grey);line-height:1.35;min-width:0}
+.nbtn{
+  min-height:50px;padding:0 20px;border-radius:12px;border:3px solid var(--navy);background:var(--paper);
+  color:var(--navy);font-family:var(--body);font-weight:700;font-size:.95rem;cursor:pointer;
+}
+.nbtn.go{background:var(--navy);color:#fff}
+.nbtn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.nbtn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- type ---------- */
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(1.6rem,4.4vw,2.5rem);color:var(--navy);margin:.1em 0 .25em;line-height:1.1}
+h2{font-family:var(--disp);font-weight:900;font-size:clamp(1.15rem,3vw,1.6rem);color:var(--navy);margin:0 0 .4em;line-height:1.15}
+h3{font-family:var(--body);font-weight:700;font-size:1.02rem;color:var(--navy);margin:0 0 .35em}
+.eyebrow{font-family:var(--body);font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--amber);font-size:.72rem;margin-bottom:6px}
+.sub{color:var(--grey);font-size:.95rem;margin:0 0 18px;line-height:1.45}
+p{line-height:1.5;margin:0 0 .7em}
+
+/* ---------- cards ---------- */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:14px}
+.mcard{
+  background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:16px;text-align:left;
+  cursor:pointer;font-family:var(--body);font-size:1rem;color:var(--ink);display:flex;flex-direction:column;gap:6px;
+  min-height:150px;transition:transform .12s ease,border-color .12s ease;
+}
+.mcard:hover{border-color:var(--teal);transform:translateY(-3px)}
+.mcard .step{font-family:var(--num);font-weight:700;font-size:.72rem;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase}
+.mcard .ttl{font-family:var(--disp);font-weight:900;font-size:1.12rem;color:var(--navy);line-height:1.15}
+.mcard .desc{font-size:.9rem;color:var(--grey);line-height:1.4;flex:1 1 auto}
+.mcard .mins{font-family:var(--num);font-size:.78rem;color:var(--teal);font-weight:700}
+.mcard.done{border-color:var(--green);background:var(--green-t)}
+.mcard .em{font-size:1.7rem;line-height:1}
+
+.card{background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
+.card.teal{border-color:var(--teal);background:var(--teal-t)}
+.card.amber{border-color:var(--amber);background:var(--amber-t)}
+.card.navy{border-color:var(--navy);background:#eef3f8}
+.card.green{border-color:var(--green);background:var(--green-t)}
+.card.red{border-color:var(--red);background:var(--red-t)}
+.tag{display:inline-block;font-family:var(--num);font-weight:700;font-size:.72rem;letter-spacing:1.2px;
+  text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--navy);color:#fff;margin-bottom:8px}
+.tag.a{background:var(--teal)} .tag.b{background:var(--amber)}
+
+/* ---------- buttons ---------- */
+.btn{
+  min-height:52px;padding:12px 18px;border-radius:12px;border:3px solid var(--navy);background:var(--paper);
+  color:var(--navy);font-family:var(--body);font-weight:700;font-size:1rem;cursor:pointer;text-align:left;
+}
+.btn:hover{background:#eef3f8}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.tealb{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.amberb{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--grey);font-weight:600}
+.btn.right{text-align:center}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ok{background:var(--green-t);border-color:var(--green);color:#17552f}
+.btn.no{background:var(--red-t);border-color:var(--red);color:#7d1f18}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts .btn{width:100%}
+
+/* ---------- toggle group ---------- */
+.seg{display:inline-flex;flex-wrap:wrap;gap:8px}
+.seg button{
+  min-height:48px;padding:0 16px;border-radius:999px;border:3px solid var(--line);background:var(--paper);
+  color:var(--grey);font-family:var(--body);font-weight:700;font-size:.9rem;cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ---------- talk ring (signature) ---------- */
+.ringwrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 14px}
+.ring{position:relative;width:190px;height:190px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .halo{
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 0 rgba(15,125,125,.45);transition:box-shadow .09s linear;
+}
+.ring .face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.ring .big{font-family:var(--num);font-weight:700;font-weight:700;font-size:2.5rem;color:var(--navy);line-height:1}
+.ring .lbl{font-size:.78rem;color:var(--grey);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.ring.warn .big{color:var(--red)}
+.levelbar{width:min(320px,100%);height:16px;border-radius:999px;background:#e6ded1;overflow:hidden;border:2px solid var(--line)}
+.levelbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--teal),#4fb3a1,var(--amber));transition:width .08s linear}
+
+/* ---------- cue cards ---------- */
+.cues{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cue{
+  background:var(--paper);border:3px dashed var(--teal);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:8px;min-height:118px;
+}
+.cue .icn{font-size:1.9rem;line-height:1}
+.cue .word{font-family:var(--disp);font-weight:900;font-size:1.1rem;color:var(--navy);line-height:1.15}
+.cue .say{font-size:.92rem;color:var(--teal-d);font-weight:700;line-height:1.35}
+.cue.helped{border-style:solid;background:var(--teal-t)}
+.cue.tick{border-color:var(--green);background:var(--green-t);border-style:solid}
+.cue .tapme{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--cream);
+  color:var(--grey);font-weight:700;font-size:.85rem;cursor:pointer;font-family:var(--body)}
+.cue .tapme:hover{border-color:var(--teal);color:var(--teal-d)}
+
+/* ---------- role cards side by side ---------- */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rc{background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:16px}
+.rc.a{border-color:var(--teal)} .rc.b{border-color:var(--amber)}
+.rc ul{margin:.4em 0 0;padding-left:1.15em} .rc li{margin:0 0 .45em;line-height:1.4}
+.reveal{border-bottom:3px dotted var(--amber);cursor:pointer;background:var(--amber-t);
+  padding:1px 4px;border-radius:4px;font-weight:700;color:var(--navy)}
+.reveal.open{background:var(--teal-t);border-bottom-color:var(--teal);cursor:default}
+.reveal .gl{display:block;font-size:.82rem;font-weight:600;color:var(--teal-d);line-height:1.3}
+
+/* ---------- table / checklist ---------- */
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{border:2px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+th{background:var(--navy);color:#fff;font-weight:700}
+tbody tr:nth-child(even){background:#f3f6f9}
+.tick{min-height:44px;min-width:44px;border-radius:10px;border:3px solid var(--line);background:var(--paper);
+  cursor:pointer;font-size:1.1rem;font-weight:700;color:var(--grey);font-family:var(--body)}
+.tick[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tick.mid[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+.tick.no[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+
+/* ---------- badges ---------- */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.bdg{background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;
+  opacity:.45;filter:grayscale(1)}
+.bdg.on{opacity:1;filter:none;border-color:var(--amber);background:var(--amber-t)}
+.bdg .e{font-size:1.8rem;line-height:1.1} .bdg .n{font-size:.76rem;font-weight:700;color:var(--navy);line-height:1.2;margin-top:3px}
+.bdg .h{font-size:.68rem;color:var(--grey);line-height:1.2;margin-top:2px}
+
+/* ---------- mingle ---------- */
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pair{background:var(--paper);border:3px solid var(--navy);border-radius:16px;padding:14px;text-align:center}
+.pair .no{font-family:var(--num);font-weight:700;color:var(--amber);font-size:.78rem;letter-spacing:1.5px}
+.pair .nm{font-family:var(--disp);font-weight:900;font-size:1.25rem;color:var(--navy);line-height:1.25}
+.pair .amp{color:var(--teal);font-family:var(--body);font-weight:700;font-size:.9rem;margin:2px 0}
+.pair.trio{border-color:var(--teal);background:var(--teal-t)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sq{background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:12px;min-height:132px;
+  cursor:pointer;font-family:var(--body);font-size:.9rem;color:var(--ink);text-align:left;display:flex;
+  flex-direction:column;gap:6px;line-height:1.32}
+.sq:hover{border-color:var(--teal)}
+.sq.filled{background:var(--green-t);border-color:var(--green)}
+.sq .who{font-family:var(--disp);font-weight:900;font-size:1rem;color:var(--green);margin-top:auto}
+.sq.line{box-shadow:inset 0 0 0 4px var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:3px solid var(--teal);background:var(--teal-t);
+  color:var(--teal-d);font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--body);cursor:pointer}
+.chip .x{font-weight:900;color:var(--red)}
+.chip.plain{cursor:default}
+input[type=text],input[type=number],select{
+  min-height:50px;border:3px solid var(--line);border-radius:12px;padding:8px 12px;font-family:var(--body);
+  font-size:1rem;background:var(--paper);color:var(--ink);max-width:100%
+}
+input[type=text]:focus,select:focus{border-color:var(--teal)}
+
+/* ---------- misc ---------- */
+.note{font-size:.88rem;color:var(--grey);line-height:1.4}
+.kv{font-family:var(--num);font-weight:700;color:var(--navy)}
+.hr{height:3px;background:var(--line);border-radius:2px;margin:18px 0}
+.center{text-align:center}
+.stars{font-size:2rem;letter-spacing:5px}
+.flash{animation:fl .4s ease}
+@keyframes fl{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+.pop{animation:pp .35s ease}
+@keyframes pp{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .mcard:hover{transform:none}
+}
+canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}
+.modal{position:fixed;inset:0;background:rgba(11,46,79,.72);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:70}
+.modal.open{display:flex}
+.modal .box{background:var(--paper);border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;
+  padding:20px;border:4px solid var(--navy)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="brand">🗣️ Talk Time <span class="mode" id="modename"></span></div>
+    <div class="pill" id="counter">0 pts</div>
+    <button class="pill badgepill" id="badgebtn" type="button">🏅 <span id="badgecount">0</span>/10</button>
+    <button class="tbtn" id="menubtn" type="button">Menu</button>
+    <button class="tbtn" id="bigbtn" type="button">Bigger text</button>
+    <button class="tbtn" id="fsbtn" type="button">Full screen</button>
+  </div>
+  <div id="main"><div class="wrap" id="view"></div></div>
+  <div id="nav">
+    <div class="tip" id="tip"></div>
+    <button class="nbtn" id="prev" type="button">Back</button>
+    <button class="nbtn go" id="next" type="button">Next</button>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<script>
+/* ============================================================
+   PART 2  DATA
+   ============================================================ */
+"use strict";
+
+/* ---- helpers used by the data ---- */
+function shuffle(a){var r=a.slice(),i,j,t;for(i=r.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=r[i];r[i]=r[j];r[j]=t;}return r;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function mixOpts(opts,correctIndex){
+  var pack=opts.map(function(o,i){return{o:o,c:i===correctIndex};});
+  pack=shuffle(pack);
+  return {opts:pack.map(function(p){return p.o;}),ans:pack.findIndex(function(p){return p.c;})};
+}
+
+/* ============================================================
+   2.1  THE DETAILS GENERATOR
+   Every role play reads its numbers from one object, so Card A
+   and Card B always agree. Press "Change the details" and the
+   whole scenario is new, but it still makes sense.
+   ============================================================ */
+var COURSES=["first aid course","cooking course","computer course","barista course","gardening course","sewing course"];
+var DAYS=["Saturday","Sunday","Thursday","Friday"];
+var DATES=["5 September","12 September","19 September","3 October","10 October","17 October"];
+var CLOCKS=[
+  {arrive:"8:45 am",start:"9:00 am",finish:"4:00 pm"},
+  {arrive:"9:15 am",start:"9:30 am",finish:"3:30 pm"},
+  {arrive:"9:45 am",start:"10:00 am",finish:"2:30 pm"},
+  {arrive:"12:45 pm",start:"1:00 pm",finish:"6:00 pm"}
+];
+var HALLS=[
+  {hall:"Bridge Road Community Hall",street:"14 Bridge Road",suburb:"Granville"},
+  {hall:"Forest Road Learning Centre",street:"22 Forest Road",suburb:"Bexley"},
+  {hall:"Station Street Meeting Rooms",street:"9 Station Street",suburb:"Auburn"},
+  {hall:"Rose Street Neighbourhood Hall",street:"31 Rose Street",suburb:"Wolli Creek"}
+];
+var FEES=[{total:95,paid:30},{total:80,paid:20},{total:110,paid:40},{total:120,paid:60}];
+var OFFICERS=["Ana Duarte","Elena Vasquez","Colin Barrett","Ms Redmond","Daniel Osei"];
+var FIRMS=["Safe Hands First Aid","Bright Start Training","Green Lane Skills","Riverbend Courses"];
+var MATES=["Thuy","Karim","Mai","Sanjay","Rosa","Ivan"];
+var STREETS=["Wentworth Street","Church Street","Sixth Avenue","Rose Street","Park Road"];
+var PHONES=["5550 2280","5550 4417","5550 8106","5550 3372"];
+var LIFTS=[{early:"8:15",late:"8:30"},{early:"7:45",late:"8:00"},{early:"9:00",late:"9:20"}];
+var REASONS=[
+  "your children go next door before you leave",
+  "your bus does not come before then",
+  "you finish your night shift at 7:30",
+  "you have to drop a key back to your landlord"
+];
+
+function makeDetails(){
+  var c=pick(CLOCKS),h=pick(HALLS),f=pick(FEES),l=pick(LIFTS);
+  return {
+    course:pick(COURSES), day:pick(DAYS), date:pick(DATES),
+    arrive:c.arrive, start:c.start, finish:c.finish,
+    hall:h.hall, street:h.street, suburb:h.suburb,
+    total:f.total, paid:f.paid, owing:f.total-f.paid,
+    officer:pick(OFFICERS), firm:pick(FIRMS), mate:pick(MATES),
+    street2:pick(STREETS), unit:1+Math.floor(Math.random()*24),
+    phone:pick(PHONES), early:l.early, late:l.late, reason:pick(REASONS),
+    days:pick([2,3,4])
+  };
+}
+/* fill {tokens} in a string from the details object */
+function fill(s,d){return String(s).replace(/\{(\w+)\}/g,function(m,k){return d[k]!==undefined?d[k]:m;});}
+
+/* ============================================================
+   2.2  WARM UP: say it a better way (12 items)
+   Medium Level 2. Every wrong option is plausible, not silly.
+   ============================================================ */
+var WARM=[
+  {q:"You phone an office. What do you say first?",
+   opts:["Good morning. This is Yousef Karimi and I am ringing about a booking.",
+         "Yeah hi, about that course.",
+         "Hello? Who is this?"],a:0,
+   why:"Say your name first. The office does not know who you are."},
+  {q:"You want to know about parking. Which sounds best on the phone?",
+   opts:["Could you please tell me where people usually park around there?",
+         "Tell me about the parking.",
+         "Parking? Yes or no."],a:0,
+   why:"Could you please makes it a question, not an order."},
+  {q:"You did not hear the address. What do you say?",
+   opts:["Sorry, could you say that again a bit more slowly, please?",
+         "What? Say it again.",
+         "I do not understand you."],a:0,
+   why:"Ask again in a polite way. Say what you need: slower, or one more time."},
+  {q:"You want to check the time you wrote.",
+   opts:["So that is nine o'clock, is that right?",
+         "Nine o'clock. Okay bye.",
+         "Are you sure about nine?"],a:0,
+   why:"Say the detail again. Then ask a short question to check it."},
+  {q:"The office asks you to pay on the day. You want to pay by card.",
+   opts:["Would it be possible to pay by card on the day?",
+         "I want to pay by card.",
+         "I am not bringing cash."],a:0,
+   why:"Would it be possible to is a polite way to ask a business for something."},
+  {q:"You need to finish the call.",
+   opts:["Thank you very much for your help. Goodbye.",
+         "Okay. Bye.",
+         "That is all I wanted."],a:0,
+   why:"Say thank you before goodbye. It takes two seconds. People remember it."},
+  {q:"A classmate offers you a lift. You want a later time.",
+   opts:["Thanks so much. Could you come at half past eight instead?",
+         "No, eight fifteen is too early for me.",
+         "Come later please."],a:0,
+   why:"Say thank you first, then ask for the change."},
+  {q:"Your classmate asks why you need a later time.",
+   opts:["My children go next door before I leave, so I need an extra twenty minutes.",
+         "I just do.",
+         "It is complicated."],a:0,
+   why:"Give a short reason with so or because. When people know why, they often say yes."},
+  {q:"You work in the office. Someone asks a question. You do not know the answer.",
+   opts:["I am not sure, but I can check and ring you back this afternoon.",
+         "I do not know.",
+         "That is not my job."],a:0,
+   why:"Do not stop at I do not know. Say what you will do next."},
+  {q:"You want to give your address on the phone.",
+   opts:["I live at unit 6, 12 Church Street. Would you like me to spell the street?",
+         "Church Street. You know it.",
+         "Twelve Church. That is it."],a:0,
+   why:"Ask if you should spell it. Street names are hard to hear on a phone."},
+  {q:"Your classmate says a time. It is not good for you.",
+   opts:["I am sorry, that will not work for me. Could we try Saturday instead?",
+         "No. I cannot.",
+         "Maybe. I will see."],a:0,
+   why:"Say sorry. Say no clearly. Then give another idea."},
+  {q:"You are speaking. You cannot remember the English word.",
+   opts:["Sorry, I do not know the word. It is the paper that shows you paid.",
+         "Sorry, my English is bad.",
+         "Never mind, forget it."],a:0,
+   why:"Do not stop. Say what the thing does. This is a good speaking skill."}
+];
+
+/* ============================================================
+   2.3  PHRASE LAB: six speaking jobs
+   ============================================================ */
+var LAB=[
+  {icn:"👋",job:"Start the call",
+   goal:"Say hello. Say who you are. Say why you are ringing.",
+   lines:["Good morning. My name is {name}.",
+          "I am ringing about the {course} on {day}.",
+          "I sent an email last week, but I have not had a reply yet."],
+   task:"Say all three lines as one turn, without stopping."},
+  {icn:"🙋",job:"Ask a polite question",
+   goal:"Make your question polite.",
+   lines:["Could you please tell me where people usually park around there?",
+          "Would it be possible to pay the rest by card?",
+          "May I ask one more question?"],
+   task:"Say each one. Then say it again in a rude way. Can you hear the difference?"},
+  {icn:"👂",job:"Ask again",
+   goal:"You did not hear. Do not say yes. Ask again.",
+   lines:["Sorry, could you say that again, please?",
+          "Could you speak a little more slowly, please?",
+          "Sorry, was that fifteen or fifty?"],
+   task:"Say line 3 two times. First as a real question. Then with a flat voice. Which one is better?"},
+  {icn:"✅",job:"Check you understood",
+   goal:"Say the detail again. This is how you find a mistake early.",
+   lines:["So the course starts at {start}. Is that right?",
+          "Let me check: {street}, {suburb}.",
+          "So that is a pen, plus a card with my photo on it."],
+   task:"Your partner says a time and a street. Say them both back."},
+  {icn:"🔁",job:"Ask for a change",
+   goal:"Say thank you. Ask. Give a reason.",
+   lines:["Thank you for the offer. Could we make it {late} instead of {early}?",
+          "I am sorry, {day} does not suit me. Could we try another day?",
+          "I need a little more time because {reason}."],
+   task:"Ask for a change. Give a reason. Use because or so. All in ONE sentence."},
+  {icn:"🙏",job:"Finish well",
+   goal:"Say what will happen next. Then say thank you.",
+   lines:["So I will see you on {day} at {arrive}.",
+          "Thank you very much for your help.",
+          "Thanks again. See you then. Goodbye."],
+   task:"Finish the call in three seconds. Put a thank you in it."}
+];
+
+/* ============================================================
+   2.4  ROLE PLAY BANK
+   Two role plays, three scenarios each, so nobody repeats the
+   same conversation twice.
+   ============================================================ */
+var PLAYS={
+ p1:{
+  key:"p1", name:"On the phone", emo:"📞",
+  intro:"You booked a course. You sent an email. Nobody answered. Now you phone them.",
+  aRole:"You are the student", bRole:"You work in the office",
+  scenes:[
+   {id:"s1",title:"Parking, paying and the certificate",
+    aSet:"You booked the {course} on {day} {date}. You sent an email to {firm}. Nobody answered, so you phone.",
+    bSet:"You work at {firm}. A student is phoning about the {course} on {day} {date}.",
+    aTasks:[
+      {icn:"🅿️",cue:"parking",short:"Ask where people park.",full:"Could you please tell me where people usually park around there?"},
+      {icn:"💳",cue:"card",short:"Ask about paying by card.",full:"Would it be possible to pay the last ${owing} by card on the day?"},
+      {icn:"📜",cue:"certificate",short:"Ask when the certificate comes.",full:"When will my certificate reach me? Is it handed out at the end?"}
+    ],
+    bFacts:[
+      {icn:"🅿️",cue:"no car park, street parking",line:"The hall has no car park. But you can park in the street. It is free."},
+      {icn:"💳",cue:"card is fine",line:"A card is fine when you arrive, and cash is fine as well."},
+      {icn:"📜",cue:"by email, {days} days",line:"The certificate comes by email in about {days} working days, not on the day."}
+    ],
+    curve:"The card machine is broken. Say you do not know when it will work again."},
+   {id:"s2",title:"Running late, food and your child",
+    aSet:"You booked the {course} on {day} {date}. You have three questions. You need the answers today.",
+    bSet:"You work at {firm}. A student is phoning with three questions about the {course}.",
+    aTasks:[
+      {icn:"🕗",cue:"late",short:"Say you may be ten minutes late. Ask if that is alright.",full:"I may be about ten minutes late. Would that be a problem?"},
+      {icn:"🥪",cue:"lunch",short:"Ask whether lunch is included.",full:"Could you tell me if lunch is included, or should I bring my own?"},
+      {icn:"👶",cue:"child",short:"Ask if you can bring your child.",full:"Would it be possible to bring my daughter with me?"}
+    ],
+    bFacts:[
+      {icn:"🕗",cue:"ring us, come in quietly",line:"Ten minutes is alright. Please phone {phone} first. Then come in quietly."},
+      {icn:"🥪",cue:"tea and lunch included",line:"Lunch, tea and coffee come with the course. Do not bring food."},
+      {icn:"👶",cue:"no, adults only",line:"I am sorry. The room is for adults only. Children cannot come in."}
+    ],
+    curve:"You are very busy. Ask them to be quick. Stay polite."},
+   {id:"s3",title:"Changing the date and getting the money back",
+    aSet:"You cannot come on {day} {date}. You already paid ${paid}.",
+    bSet:"You work at {firm}. A student wants to change the {day} {date} course.",
+    aTasks:[
+      {icn:"📅",cue:"another date",short:"Say you cannot come and ask to move to another date.",full:"I am sorry, I cannot come on {day}. Could I move to another date, please?"},
+      {icn:"💰",cue:"the ${paid}",short:"Ask what happens to the money you paid.",full:"Could you tell me what happens to the ${paid} I have already paid?"},
+      {icn:"📧",cue:"in writing",short:"Ask them to send it to you in writing.",full:"Would you mind sending me an email to confirm the new date?"}
+    ],
+    bFacts:[
+      {icn:"📅",cue:"yes, next month",line:"Yes, we can change it. There is another course next month."},
+      {icn:"💰",cue:"stays on your booking",line:"Your ${paid} moves to the new date. You do not lose it."},
+      {icn:"📧",cue:"email today",line:"Of course. I will send you an email with the new details today."}
+    ],
+    curve:"Ask them to spell their family name. Then ask for a phone number."}
+  ]},
+ p2:{
+  key:"p2", name:"With a classmate", emo:"🚗",
+  intro:"Your classmate can drive you. Now you must agree the time and the place.",
+  aRole:"You need the lift", bRole:"You are driving",
+  scenes:[
+   {id:"s1",title:"A later time, please",
+    aSet:"{mate} can drive you to the {course} on {day}. You want {late}. {mate} said {early}.",
+    bSet:"You can drive {mate} on {day}. You want to leave at {early}.",
+    aTasks:[
+      {icn:"🙏",cue:"thank you, yes",short:"Say thank you and say yes.",full:"Thank you very much, yes please. That helps me a lot."},
+      {icn:"⏰",cue:"{late} not {early}",short:"Ask for {late} instead of {early}, and say why.",full:"Could you come at {late} instead of {early}? I ask because {reason}."},
+      {icn:"🏠",cue:"your street",short:"Tell your classmate your street and unit number.",full:"I live at unit {unit}, {street2}. Would you like me to spell it?"}
+    ],
+    bFacts:[
+      {icn:"⏰",cue:"{late} is alright",line:"{late} is alright. But we cannot go later than that."},
+      {icn:"❓",cue:"why later?",line:"Ask why they want a later time. Listen for because or so."},
+      {icn:"📍",cue:"where exactly?",line:"Ask for the street AND the unit number. Then say them back to check."}
+    ],
+    curve:"You must pick up one more person. Say you can wait only two minutes."},
+   {id:"s2",title:"Study together before the test",
+    aSet:"You want to study with {mate} before the test on {day}.",
+    bSet:"{mate} wants to study with you before the test. But you are busy this week.",
+    aTasks:[
+      {icn:"📚",cue:"study together",short:"Ask your classmate to study with you.",full:"Would you like to study together before the test on {day}?"},
+      {icn:"📍",cue:"where and when",short:"Offer a place and a time.",full:"We can meet at the library at four. Or after class, if that is easier."},
+      {icn:"📱",cue:"how to reply",short:"Ask how to reply: message or email.",full:"Is it better to message you or to email you?"}
+    ],
+    bFacts:[
+      {icn:"📚",cue:"yes, but not {day}",line:"You want to say yes. But {day} is not good for you."},
+      {icn:"📍",cue:"offer another day",line:"Give a different day and a different place. Give a short reason."},
+      {icn:"📱",cue:"message is faster",line:"A message is faster for you. You open your email only at night."}
+    ],
+    curve:"You lost your phone yesterday. Give your email address instead."},
+   {id:"s3",title:"Saying no kindly",
+    aSet:"{mate} asks you to change to the early class. You cannot do it. You must say no.",
+    bSet:"You want {mate} to change to the early class with you. You do not want to go alone.",
+    aTasks:[
+      {icn:"💛",cue:"thank first",short:"Thank your classmate for asking you.",full:"Thanks for asking me. I am glad you thought of me."},
+      {icn:"🚫",cue:"say no clearly",short:"Say no clearly, with a short reason.",full:"I am sorry, I cannot change, because I work in the mornings."},
+      {icn:"💡",cue:"offer something",short:"Offer one other idea.",full:"But I can send you my notes. Or we can meet at lunchtime."}
+    ],
+    bFacts:[
+      {icn:"🙋",cue:"ask again once",line:"Ask one more time, in a kind way. Say you do not want to go alone."},
+      {icn:"👂",cue:"accept the no",line:"When you hear the reason, say that is fine."},
+      {icn:"💡",cue:"take the offer",line:"Say yes to the other idea. Then agree a day and a time."}
+    ],
+    curve:"You are sad about the answer. Show it in your voice. Stay kind."}
+  ]}
+};
+
+/* ============================================================
+   2.5  MINGLE
+   ============================================================ */
+var ROUND_MISSIONS=[
+ {icn:"📞",t:"A short phone call",
+  d:"One person phones the office. Say your name. Ask ONE polite question. Say thank you. Then change over.",
+  must:["Say your name first","Say Could you please","Say thank you at the end"]},
+ {icn:"👂",t:"Say it again, please",
+  d:"A says a long address, fast. B asks again in a polite way. Then B says the address back.",
+  must:["Say: could you say that again?","Say the address back","Check the number"]},
+ {icn:"⏰",t:"Change the time",
+  d:"A says a time for the lift. B asks for a different time. B must give a reason with because or so.",
+  must:["Say thank you first","Ask for the change","Give a reason"]},
+ {icn:"🚫",t:"A kind no",
+  d:"A asks for help. B must say no in a kind way. Say thank you. Say no. Give a reason. Give another idea.",
+  must:["Say thank you or sorry","Say no clearly","Give one other idea"]},
+ {icn:"✉️",t:"Which subject line wins?",
+  d:"Look at the two subject lines. Tell your partner which one is better, and WHY. Then say a new one together.",
+  must:["Say which one is better","Say why","Say your own one"],
+  extra:["hello","Asking to change to the Thursday group"]},
+ {icn:"🔤",t:"Spell it out",
+  d:"A spells a street name. B writes it. B reads it back. Then check it. Now change over.",
+  must:["Speak slowly","Read it back","Check the letters"]},
+ {icn:"❓",t:"Three questions, no stopping",
+  d:"A has 45 seconds to ask THREE polite questions about a course. Do not stop for a long time. B answers.",
+  must:["Three questions","Do not stop for long","Polite words"]},
+ {icn:"🔍",t:"Find the rude one",
+  d:"Ask for the same thing three times: rude, normal, polite. Your partner says which one is which.",
+  must:["Say it three ways","Find the polite words","Change over"]}
+];
+
+var BINGO=[
+ "Ask someone: when did you last write an email in English? Who was it to?",
+ "Ask someone to say a polite question with Could you please. Say it back to them.",
+ "Ask someone: what do you do when you cannot hear a person on the phone?",
+ "Ask someone to spell their street name out loud. Write it down and check it.",
+ "Ask someone: do you prefer a phone call or an email? Ask why.",
+ "Ask someone to say no to you kindly. They must give a reason.",
+ "Ask someone for the time and the date of their next appointment. Repeat it back.",
+ "Ask someone: what is the hardest part of speaking on the phone in English?",
+ "Ask someone to finish a phone call politely. Listen for the thank you."
+];
+
+/* ============================================================
+   2.6  BADGES
+   ============================================================ */
+var BADGES=[
+ {id:"polite", e:"⭐", n:"Polite words", h:"Get 9 or more in the warm up"},
+ {id:"lab",    e:"🧪", n:"All phrases",  h:"Finish all six jobs"},
+ {id:"opener", e:"🙋", n:"Good start",   h:"Say your name at the start"},
+ {id:"three",  e:"3️⃣", n:"All three",    h:"Say all three cards"},
+ {id:"thanks", e:"🙏", n:"Thank you",    h:"Say thank you at the end"},
+ {id:"minute", e:"⏱️", n:"One minute",   h:"Talk for 60 seconds"},
+ {id:"mic",    e:"🎙️", n:"Recorded",     h:"Record yourself one time"},
+ {id:"swap",   e:"🔄", n:"A and B",      h:"Play A and then B"},
+ {id:"five",   e:"🤝", n:"Five people",  h:"Finish five rounds"},
+ {id:"board",  e:"🎯", n:"Full board",   h:"Fill all nine squares"}
+];
+/* ============================================================
+   PART 3  ENGINE
+   ============================================================ */
+var view=document.getElementById("view");
+var tipEl=document.getElementById("tip");
+var prevBtn=document.getElementById("prev");
+var nextBtn=document.getElementById("next");
+var modeName=document.getElementById("modename");
+var counterEl=document.getElementById("counter");
+var badgeCountEl=document.getElementById("badgecount");
+var modal=document.getElementById("modal");
+var modalBox=document.getElementById("modalbox");
+
+var MODES=[
+ {id:"warm", step:"Step 1", emo:"⚡", ttl:"Warm up: which one is better?", mins:"about 6 minutes",
+  desc:"Twelve quick questions. Choose the best thing to say. Then say it out loud."},
+ {id:"lab",  step:"Step 2", emo:"🧪", ttl:"Useful phrases", mins:"about 8 minutes",
+  desc:"Six speaking jobs. Each one gives you the words to use. Say them, then record yourself."},
+ {id:"p1",   step:"Step 3", emo:"📞", ttl:"Role play 1: on the phone", mins:"about 15 minutes",
+  desc:"Phone the office. You can choose the job, the level and the time."},
+ {id:"p2",   step:"Step 4", emo:"🚗", ttl:"Role play 2: with a classmate", mins:"about 12 minutes",
+  desc:"Talk to a friend. Ask for a new time. Say no in a kind way."},
+ {id:"ming", step:"Step 5", emo:"🤝", ttl:"Talk to everyone", mins:"about 20 minutes",
+  desc:"Everybody stands up. You get a new partner in every round."},
+ {id:"check",step:"Step 6", emo:"📋", ttl:"How did I go?", mins:"about 5 minutes",
+  desc:"Tick what you can do now. Your partner ticks what they heard."}
+];
+
+var S={
+  mode:"home",
+  points:0,
+  badges:{},
+  done:{},
+  details:makeDetails(),
+  warm:null, lab:null, play:null, ming:null, check:null,
+  names:[],
+  bigger:false
+};
+
+/* ---------- badges ---------- */
+function award(id){
+  if(S.badges[id])return false;
+  S.badges[id]=true;
+  paintBadges();
+  toast(BADGES.filter(function(b){return b.id===id;})[0]);
+  return true;
+}
+function paintBadges(){
+  badgeCountEl.textContent=Object.keys(S.badges).length;
+}
+var toastTimer=null;
+function toast(b){
+  if(!b)return;
+  var t=document.getElementById("toastbox");
+  if(!t){
+    t=document.createElement("div");
+    t.id="toastbox";
+    t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 14px);"+
+      "background:#0b2e4f;color:#fff;padding:12px 18px;border-radius:14px;border:3px solid #c97a1a;"+
+      "font-weight:700;z-index:80;max-width:90vw;text-align:center;font-size:.95rem";
+    document.body.appendChild(t);
+  }
+  t.innerHTML="🏅 Badge earned: "+b.e+" "+b.n;
+  t.style.display="block";
+  t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.style.display="none";},2600);
+}
+function addPoints(n){
+  S.points+=n;
+  counterEl.textContent=S.points+" pts";
+  counterEl.classList.remove("flash"); void counterEl.offsetWidth; counterEl.classList.add("flash");
+}
+
+/* ---------- nav bar helper ---------- */
+function setBar(tip,showNav,prevOn,nextOn,nextLabel,prevLabel){
+  tipEl.innerHTML=tip||"";
+  if(showNav===false){prevBtn.style.display="none";nextBtn.style.display="none";return;}
+  prevBtn.style.display=""; nextBtn.style.display="";
+  prevBtn.disabled=!prevOn; nextBtn.disabled=!nextOn;
+  nextBtn.textContent=nextLabel||"Next";
+  prevBtn.textContent=prevLabel||"Back";
+}
+
+/* ---------- router ---------- */
+function go(id){
+  S.mode=id;
+  document.getElementById("main").scrollTop=0;
+  render();
+}
+function render(){
+  var m=S.mode;
+  var meta=MODES.filter(function(x){return x.id===m;})[0];
+  modeName.textContent=meta?meta.ttl:"";
+  if(m==="home")return renderHome();
+  if(m==="warm")return renderWarm();
+  if(m==="lab")return renderLab();
+  if(m==="p1"||m==="p2")return renderPlay(m);
+  if(m==="ming")return renderMingle();
+  if(m==="check")return renderCheck();
+  renderHome();
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  modeName.textContent="";
+  var earned=Object.keys(S.badges).length;
+  var h='<div class="eyebrow">EAL Level 2 · Speaking practice</div>'+
+    '<h1>Talk Time: asking and answering</h1>'+
+    '<p class="sub">In the email lesson you wrote the words. Today you say them. '+
+    'Start at Step 1, or choose any step. Nothing is saved when you close this page.</p>'+
+    '<div class="mgrid">';
+  MODES.forEach(function(mo){
+    h+='<button class="mcard'+(S.done[mo.id]?' done':'')+'" data-go="'+mo.id+'" type="button">'+
+      '<div class="em">'+mo.emo+'</div>'+
+      '<div class="step">'+mo.step+(S.done[mo.id]?' · done':'')+'</div>'+
+      '<div class="ttl">'+mo.ttl+'</div>'+
+      '<div class="desc">'+mo.desc+'</div>'+
+      '<div class="mins">'+mo.mins+'</div></button>';
+  });
+  h+='</div>';
+  h+='<div class="hr"></div><h2>🏅 Badge shelf <span class="kv">'+earned+' of 10</span></h2>'+
+     '<p class="note">You can win 10 badges today. When you close this page, they are gone.</p>'+
+     '<div class="shelf">';
+  BADGES.forEach(function(b){
+    h+='<div class="bdg'+(S.badges[b.id]?' on':'')+'"><div class="e">'+b.e+'</div>'+
+       '<div class="n">'+b.n+'</div><div class="h">'+b.h+'</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="hr"></div><div class="card teal"><h3>For the teacher</h3>'+
+     '<p class="note">Step 5 asks you to type in your class names. Nothing is saved, so this file works with '+
+     'any class. Steps 2 and 3 can record voices. For that you need a microphone. The page must also be '+
+     'open from a web address, not from a folder. Each of those screens has a microphone check.</p></div>';
+  view.innerHTML=h;
+  setBar("Tap a card to start. Press <b>Esc</b> to come back here.",false);
+}
+
+/* ---------- talk ring ---------- */
+function ringHTML(id,label){
+  return '<div class="ringwrap"><div class="ring" id="'+id+'">'+
+    '<div class="halo" id="'+id+'_halo"></div>'+
+    '<svg width="190" height="190" viewBox="0 0 190 190">'+
+      '<circle cx="95" cy="95" r="82" fill="#fff" stroke="#d8cfc0" stroke-width="13"></circle>'+
+      '<circle id="'+id+'_arc" cx="95" cy="95" r="82" fill="none" stroke="#0f7d7d" stroke-width="13" '+
+        'stroke-linecap="round" stroke-dasharray="515.2" stroke-dashoffset="515.2"></circle>'+
+    '</svg>'+
+    '<div class="face"><div class="big" id="'+id+'_num">0</div>'+
+    '<div class="lbl" id="'+id+'_lbl">'+(label||"seconds")+'</div></div></div>'+
+    '<div class="levelbar"><i id="'+id+'_lv"></i></div>'+
+    '<div class="note center" id="'+id+'_hint">Speak up. The bar shows how loud you are.</div></div>';
+}
+function ringSet(id,frac,num,label,warn){
+  var arc=document.getElementById(id+"_arc");
+  var n=document.getElementById(id+"_num");
+  var l=document.getElementById(id+"_lbl");
+  var r=document.getElementById(id);
+  if(arc)arc.setAttribute("stroke-dashoffset",String(515.2*(1-Math.max(0,Math.min(1,frac)))));
+  if(arc)arc.setAttribute("stroke",warn?"#b3352c":(frac>=1?"#2d7a4c":"#0f7d7d"));
+  if(n)n.textContent=num;
+  if(l&&label)l.textContent=label;
+  if(r)r.classList.toggle("warn",!!warn);
+}
+function ringLevel(id,pct){
+  var b=document.getElementById(id+"_lv");
+  var h=document.getElementById(id+"_halo");
+  if(b)b.style.width=Math.max(0,Math.min(100,pct))+"%";
+  if(h)h.style.boxShadow="0 0 0 "+(pct/100*16).toFixed(1)+"px rgba(15,125,125,.35)";
+}
+
+/* ---------- a simple beep ---------- */
+var actx=null;
+function ensureCtx(){
+  try{
+    if(!actx){var C=window.AudioContext||window.webkitAudioContext; if(C)actx=new C();}
+    if(actx&&actx.state==="suspended"&&actx.resume)actx.resume();
+  }catch(e){}
+  return actx;
+}
+document.addEventListener("pointerdown",ensureCtx,{once:false});
+document.addEventListener("touchstart",ensureCtx,{once:false});
+document.addEventListener("click",ensureCtx,{once:false});
+function beep(freq,ms){
+  var c=ensureCtx(); if(!c)return;
+  try{
+    var o=c.createOscillator(),g=c.createGain();
+    o.type="sine"; o.frequency.value=freq||880;
+    g.gain.setValueAtTime(.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.22,c.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+(ms||300)/1000);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+(ms||300)/1000+.05);
+  }catch(e){}
+}
+
+/* ---------- countdown / count up timer ---------- */
+var TIMER={raf:null,int:null,on:false};
+function stopTimer(){
+  TIMER.on=false;
+  if(TIMER.int){clearInterval(TIMER.int);TIMER.int=null;}
+}
+function runTimer(ringId,seconds,onTick,onDone){
+  stopTimer();
+  var start=Date.now();
+  TIMER.on=true;
+  function tick(){
+    if(!TIMER.on)return;
+    var el=(Date.now()-start)/1000;
+    var left=seconds?Math.max(0,seconds-el):el;
+    var frac=seconds?Math.min(1,el/seconds):Math.min(1,el/60);
+    var show=Math.ceil(left);
+    ringSet(ringId,frac,show,seconds?"seconds left":"seconds",seconds?(left<=5):false);
+    if(onTick)onTick(el,left);
+    if(seconds&&left<=0){stopTimer();beep(660,450);if(onDone)onDone(el);}
+  }
+  tick();
+  TIMER.int=setInterval(tick,120);
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  var cv=document.getElementById("conf");
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var x=null;
+  try{ x=cv.getContext&&cv.getContext("2d"); }catch(e){ x=null; }
+  if(!x)return;
+  cv.style.display="block";
+  var w=cv.width=window.innerWidth,h=cv.height=window.innerHeight;
+  var cols=["#0f7d7d","#c97a1a","#0b2e4f","#2d7a4c","#f3c98a"],ps=[],i;
+  for(i=0;i<130;i++)ps.push({x:Math.random()*w,y:-20-Math.random()*h*.5,
+    r:5+Math.random()*8,c:cols[i%cols.length],v:2+Math.random()*4,a:Math.random()*6.3,s:(Math.random()-.5)*.25});
+  var frames=0;
+  (function loop(){
+    frames++; x.clearRect(0,0,w,h);
+    ps.forEach(function(p){
+      p.y+=p.v; p.x+=Math.sin(p.a)*1.6; p.a+=p.s;
+      x.fillStyle=p.c; x.fillRect(p.x,p.y,p.r,p.r*.6);
+    });
+    if(frames<190)requestAnimationFrame(loop);
+    else{x.clearRect(0,0,w,h);cv.style.display="none";}
+  })();
+}
+
+/* ---------- modal ---------- */
+function openModal(html){modalBox.innerHTML=html;modal.classList.add("open");}
+function closeModal(){modal.classList.remove("open");}
+modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
+
+/* ---------- top bar wiring ---------- */
+document.getElementById("menubtn").addEventListener("click",function(){stopTimer();stopRecording(true);go("home");});
+document.getElementById("bigbtn").addEventListener("click",function(){
+  S.bigger=!S.bigger;
+  document.documentElement.classList.toggle("big",S.bigger);
+  this.textContent=S.bigger?"Normal text":"Bigger text";
+});
+document.getElementById("fsbtn").addEventListener("click",function(){
+  try{
+    if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){})();}
+    else{(document.exitFullscreen||function(){}).call(document);}
+  }catch(e){}
+});
+document.getElementById("badgebtn").addEventListener("click",function(){
+  var h='<h2>🏅 Badge shelf</h2><p class="note">There are ten badges. When you close this page, they are gone.</p><div class="shelf">';
+  BADGES.forEach(function(b){
+    h+='<div class="bdg'+(S.badges[b.id]?' on':'')+'"><div class="e">'+b.e+'</div>'+
+       '<div class="n">'+b.n+'</div><div class="h">'+b.h+'</div></div>';
+  });
+  h+='</div><div class="row" style="margin-top:14px"><button class="btn solid right" data-close="1" type="button">Close</button></div>';
+  openModal(h);
+});
+
+/* ---------- one delegated click listener ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go],[data-close],[data-act]");
+  if(!t)return;
+  if(t.hasAttribute("data-close")){closeModal();return;}
+  if(t.hasAttribute("data-go")){stopTimer();stopRecording(true);go(t.getAttribute("data-go"));return;}
+  var act=t.getAttribute("data-act");
+  if(act&&window.ACTIONS&&typeof window.ACTIONS[act]==="function"){window.ACTIONS[act](t,e);}
+});
+window.ACTIONS={};
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(modal.classList.contains("open")){closeModal();return;}
+    stopTimer();stopRecording(true);go("home");return;
+  }
+  var tag=(e.target&&e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="select"||tag==="textarea")return;
+  if(e.key==="ArrowRight"&&!nextBtn.disabled&&nextBtn.style.display!=="none"){nextBtn.click();}
+  if(e.key==="ArrowLeft"&&!prevBtn.disabled&&prevBtn.style.display!=="none"){prevBtn.click();}
+});
+prevBtn.addEventListener("click",function(){if(window.NAV&&window.NAV.prev)window.NAV.prev();});
+nextBtn.addEventListener("click",function(){if(window.NAV&&window.NAV.next)window.NAV.next();});
+window.NAV={prev:null,next:null};
+function nav(p,n){window.NAV.prev=p;window.NAV.next=n;}
+/* ============================================================
+   PART 4  RECORDER
+   Every rule here exists because a browser broke without it.
+   Assume iPhone or iPad until proved otherwise: every browser
+   on iOS is WebKit, Chrome included.
+   ============================================================ */
+var REC={
+  stream:null, mr:null, chunks:[], analyser:null, srcNode:null,
+  running:false, startedAt:0, peak:0, rafId:null, lastError:"",
+  el:null, url:null, blob:null, onLevel:null, onStop:null
+};
+
+function isWebKitiOS(){
+  var ua=navigator.userAgent||"";
+  var iOS=/iPad|iPhone|iPod/.test(ua)||
+    (navigator.platform==="MacIntel"&&(navigator.maxTouchPoints||0)>1);
+  return iOS;
+}
+function secureOK(){
+  return !!(window.isSecureContext||location.protocol==="https:"||location.hostname==="localhost");
+}
+function micSupported(){
+  return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+}
+
+/* An audio element must live IN the document on iOS, and must carry
+   playsinline. One created with new Audio() outside a tap is blocked. */
+function playerEl(){
+  if(REC.el&&document.body.contains(REC.el))return REC.el;
+  var a=document.createElement("audio");
+  a.setAttribute("playsinline","");
+  a.setAttribute("webkit-playsinline","");
+  a.controls=false; a.style.display="none";
+  document.body.appendChild(a);
+  REC.el=a;
+  return a;
+}
+
+function micWhyNot(){
+  if(!secureOK()){
+    return "This page is open from a folder, not from a web address. So the microphone cannot work here. "+
+           "Everything else on this screen still works.";
+  }
+  if(!micSupported()){
+    return "This browser cannot use a microphone. Try Chrome, Edge or Safari.";
+  }
+  return "";
+}
+
+function startRecording(onLevel,onReady,onFail){
+  var why=micWhyNot();
+  if(why){if(onFail)onFail(why);return;}
+  REC.chunks=[]; REC.peak=0; REC.lastError="";
+  var ctx=ensureCtx();
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    REC.stream=stream;
+    /* live level from the analyser. Never wait for decodeAudioData:
+       Safari often refuses to decode its own recordings. */
+    try{
+      if(ctx){
+        REC.srcNode=ctx.createMediaStreamSource(stream);
+        REC.analyser=ctx.createAnalyser();
+        REC.analyser.fftSize=2048;
+        REC.srcNode.connect(REC.analyser);
+      }
+    }catch(e){REC.analyser=null;}
+    var mr;
+    try{
+      /* NEVER name a mimeType on WebKit. isTypeSupported lies in both
+         directions there, and a named type produces empty files. */
+      mr=new MediaRecorder(stream);
+    }catch(e1){
+      try{ mr=new MediaRecorder(stream,{mimeType:"audio/webm"}); }
+      catch(e2){
+        stopTracks();
+        if(onFail)onFail("This browser could not start a recorder ("+(e2.name||"error")+"). Try Chrome or Safari.");
+        return;
+      }
+    }
+    REC.mr=mr;
+    mr.ondataavailable=function(ev){ if(ev.data&&ev.data.size>0)REC.chunks.push(ev.data); };
+    mr.onerror=function(ev){ REC.lastError=(ev&&ev.error&&ev.error.name)||"recorder error"; };
+    mr.onstop=function(){
+      /* iOS fires stop BEFORE the last dataavailable, so waiting matters.
+         Retry every 20ms for about 200ms before deciding nothing came. */
+      var tries=0;
+      (function waitForChunks(){
+        var total=REC.chunks.reduce(function(s,c){return s+c.size;},0);
+        if(total<256&&tries<10){tries++;return setTimeout(waitForChunks,20);}
+        finishRecording();
+      })();
+    };
+    REC.running=true; REC.startedAt=Date.now();
+    /* a short timeslice keeps chunks arriving, which iOS needs */
+    try{ mr.start(250); }catch(e){ try{mr.start();}catch(e2){} }
+    REC.onLevel=onLevel;
+    meterLoop();
+    if(onReady)onReady();
+  }).catch(function(err){
+    var name=(err&&err.name)||"error";
+    var msg;
+    if(name==="NotAllowedError"||name==="SecurityError"){
+      msg=isWebKitiOS()
+        ? "The microphone is blocked. Tap aA at the top of the screen. Choose Website Settings. Set Microphone to Allow."
+        : "The microphone is blocked. Click the padlock next to the web address. Then allow the microphone.";
+    }else if(name==="NotFoundError"||name==="OverconstrainedError"){
+      msg="No microphone was found. Plug one in, or check your headphones.";
+    }else if(name==="NotReadableError"){
+      msg="Another app is using the microphone. Close that app, then try again.";
+    }else{
+      msg="The microphone did not start ("+name+").";
+    }
+    if(onFail)onFail(msg);
+  });
+}
+
+function meterLoop(){
+  if(!REC.running)return;
+  var pct=0;
+  try{
+    if(REC.analyser){
+      var buf=new Float32Array(REC.analyser.fftSize);
+      if(REC.analyser.getFloatTimeDomainData)REC.analyser.getFloatTimeDomainData(buf);
+      var sum=0,i,mx=0;
+      for(i=0;i<buf.length;i++){sum+=buf[i]*buf[i];if(Math.abs(buf[i])>mx)mx=Math.abs(buf[i]);}
+      var rms=Math.sqrt(sum/buf.length);
+      if(mx>REC.peak)REC.peak=mx;
+      pct=Math.min(100,Math.round(rms*420));
+    }
+  }catch(e){pct=0;}
+  if(REC.onLevel)REC.onLevel(pct);
+  REC.rafId=requestAnimationFrame(meterLoop);
+}
+
+function stopTracks(){
+  try{
+    if(REC.stream){REC.stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});}
+  }catch(e){}
+  REC.stream=null;
+  try{ if(REC.srcNode&&REC.srcNode.disconnect)REC.srcNode.disconnect(); }catch(e){}
+  REC.srcNode=null; REC.analyser=null;
+}
+
+function stopRecording(silent){
+  if(!REC.running){ if(silent)stopTracks(); return; }
+  REC.running=false;
+  if(REC.rafId)cancelAnimationFrame(REC.rafId);
+  if(silent){REC.onStop=null;}
+  try{ if(REC.mr&&REC.mr.state!=="inactive")REC.mr.stop(); }catch(e){ finishRecording(); }
+}
+
+function finishRecording(){
+  var secs=(Date.now()-REC.startedAt)/1000;
+  stopTracks();
+  var total=REC.chunks.reduce(function(s,c){return s+c.size;},0);
+  /* mr.mimeType is commonly empty on iOS. Guess right or the blob
+     is mislabelled and simply will not play back. */
+  var type=(REC.mr&&REC.mr.mimeType)||"";
+  if(!type)type=isWebKitiOS()?"audio/mp4":"audio/webm";
+  var cb=REC.onStop; REC.onStop=null;
+  if(total<256){
+    if(cb)cb({ok:false,msg:"Nothing was recorded. Check your microphone is on, then try again."});
+    return;
+  }
+  var blob=new Blob(REC.chunks,{type:type});
+  if(REC.url){try{URL.revokeObjectURL(REC.url);}catch(e){}}
+  REC.blob=blob;
+  REC.url=URL.createObjectURL(blob);
+  if(cb)cb({ok:true,url:REC.url,secs:secs,peak:REC.peak,bytes:total,type:type});
+}
+
+/* Re-assign src and call play() together in the SAME tap.
+   Never call load(): iOS aborts an element in mid load. */
+function playBack(url,onErr){
+  var a=playerEl();
+  try{
+    a.src=url;
+    var p=a.play();
+    if(p&&p.catch)p.catch(function(e){ if(onErr)onErr("Playback did not start ("+(e&&e.name||"error")+")."); });
+  }catch(e){ if(onErr)onErr("Playback did not start ("+(e&&e.name||"error")+")."); }
+}
+function stopPlayback(){ try{var a=playerEl();a.pause();}catch(e){} }
+
+/* ---------- the diagnostic table ---------- */
+function micCheck(){
+  var rows=[
+    ["Browser", (navigator.userAgent||"").slice(0,64)],
+    ["Treated as iPhone or iPad", isWebKitiOS()?"yes":"no"],
+    ["Address starts with", location.protocol],
+    ["Safe page for a microphone", secureOK()?"yes":"no, so recording cannot work here"],
+    ["Microphone offered by browser", micSupported()?"yes":"no"],
+    ["Recorder available", (typeof MediaRecorder!=="undefined")?"yes":"no"],
+    ["Sound engine state", actx?actx.state:"not started yet"]
+  ];
+  var h='<h2>🎙️ Microphone check</h2><table><tbody>';
+  rows.forEach(function(r){h+='<tr><th style="width:46%">'+r[0]+'</th><td>'+r[1]+'</td></tr>';});
+  h+='</tbody></table><div id="mcres" class="note" style="margin-top:12px"></div>'+
+     '<div class="row" style="margin-top:14px">'+
+     '<button class="btn tealb right" data-act="mcTest" type="button">Record three seconds</button>'+
+     '<button class="btn ghost right" data-act="mcPlay" type="button">Play it back</button>'+
+     '<button class="btn solid right" data-close="1" type="button">Close</button></div>';
+  openModal(h);
+}
+window.ACTIONS.mcTest=function(){
+  var out=document.getElementById("mcres");
+  out.textContent="Recording. Say your name and today's date...";
+  REC.onStop=function(r){
+    if(!r.ok){out.innerHTML='<b style="color:#b3352c">'+r.msg+'</b>';return;}
+    out.innerHTML='Recorded <span class="kv">'+r.secs.toFixed(1)+'s</span>, '+
+      '<span class="kv">'+Math.round(r.bytes/1024)+' KB</span>, format <span class="kv">'+r.type+'</span>. '+
+      'Now press Play it back. If you can hear yourself, it works.';
+  };
+  startRecording(null,function(){setTimeout(function(){stopRecording(false);},3000);},
+    function(msg){out.innerHTML='<b style="color:#b3352c">'+msg+'</b>';});
+};
+window.ACTIONS.mcPlay=function(){
+  var out=document.getElementById("mcres");
+  if(!REC.url){out.textContent="Record something first.";return;}
+  playBack(REC.url,function(m){out.innerHTML='<b style="color:#b3352c">'+m+'</b>';});
+};
+window.ACTIONS.micCheck=function(){micCheck();};
+/* ============================================================
+   PART 5  WARM UP  +  PHRASE LAB
+   ============================================================ */
+
+/* ---------- 5.1 WARM UP ---------- */
+function warmInit(){
+  var seq=shuffle(WARM.map(function(_,i){return i;}));
+  var items=seq.map(function(i){
+    var m=mixOpts(WARM[i].opts,WARM[i].a);
+    return {src:i,opts:m.opts,ans:m.ans,picked:-1};
+  });
+  S.warm={items:items,at:0,score:0,said:0};
+}
+function renderWarm(){
+  if(!S.warm)warmInit();
+  var W=S.warm;
+  if(W.at>=W.items.length)return renderWarmDone();
+  var it=W.items[W.at], q=WARM[it.src];
+  var h='<div class="eyebrow">Warm up · '+(W.at+1)+' of '+W.items.length+'</div>'+
+    '<h2>'+q.q+'</h2>'+
+    '<p class="sub">Choose the best answer. Then say it out loud.</p>'+
+    '<div class="opts">';
+  it.opts.forEach(function(o,i){
+    var cls="btn";
+    if(it.picked>-1){
+      if(i===it.ans)cls="btn ok";
+      else if(i===it.picked)cls="btn no";
+      else cls="btn ghost";
+    }
+    h+='<button class="'+cls+'" data-act="warmPick" data-i="'+i+'" type="button"'+
+       (it.picked>-1?' disabled':'')+'>'+o+'</button>';
+  });
+  h+='</div>';
+  if(it.picked>-1){
+    var right=it.picked===it.ans;
+    h+='<div class="card '+(right?"green":"amber")+'" style="margin-top:14px">'+
+      '<div class="tag" style="background:'+(right?"#2d7a4c":"#c97a1a")+'">'+(right?"Yes":"Not quite")+'</div>'+
+      '<p><b>'+q.why+'</b></p>'+
+      '<p style="margin-bottom:0">🗣️ <b>Now say it out loud:</b> "'+it.opts[it.ans]+'"</p></div>';
+  }
+  h+='<div class="note" style="margin-top:12px">Score so far: <span class="kv">'+W.score+' / '+W.items.length+'</span></div>';
+  view.innerHTML=h;
+  setBar(it.picked>-1?"Say the line out loud. Then press Next.":"Tap your answer.",
+    true, W.at>0, it.picked>-1, W.at===W.items.length-1?"See your score":"Next");
+  nav(function(){W.at--;render();},function(){W.at++;render();});
+}
+window.ACTIONS.warmPick=function(t){
+  var W=S.warm,it=W.items[W.at],i=parseInt(t.getAttribute("data-i"),10);
+  if(it.picked>-1)return;
+  it.picked=i;
+  if(i===it.ans){W.score++;addPoints(5);beep(880,160);}else{beep(300,220);}
+  render();
+};
+function renderWarmDone(){
+  var W=S.warm, pct=W.score/W.items.length;
+  var stars=pct>=.95?5:pct>=.8?4:pct>=.6?3:pct>=.4?2:1;
+  if(W.score>=9)award("polite");
+  S.done.warm=true;
+  var h='<div class="center"><div class="eyebrow">Warm up finished</div>'+
+    '<h1>'+W.score+' out of '+W.items.length+'</h1>'+
+    '<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(5-stars)+'</div>'+
+    '<p class="sub" style="margin-top:14px">'+
+    (pct>=.8?"Very good. You know the polite words. Now use them when you speak."
+            :"Look at your wrong answers below. Then go to Step 2 for the words.")+
+    '</p></div>';
+  var wrong=W.items.filter(function(x){return x.picked!==x.ans;});
+  if(wrong.length){
+    h+='<div class="hr"></div><h2>Look at these again</h2>';
+    wrong.forEach(function(x){
+      var q=WARM[x.src];
+      h+='<div class="card amber"><h3>'+q.q+'</h3>'+
+         '<p>✅ <b>'+x.opts[x.ans]+'</b></p><p class="note" style="margin-bottom:0">'+q.why+'</p></div>';
+    });
+  }
+  h+='<div class="row" style="margin-top:16px">'+
+     '<button class="btn tealb right" data-act="warmAgain" type="button">Do the warm up again</button>'+
+     '<button class="btn solid right" data-go="lab" type="button">Go to Step 2</button></div>';
+  view.innerHTML=h;
+  setBar("Well done. Step 2 gives you the words for each speaking job.",false);
+};
+window.ACTIONS.warmAgain=function(){warmInit();render();};
+
+/* ---------- 5.2 PHRASE LAB ---------- */
+function labInit(){
+  S.lab={at:0,visited:{},recState:"idle",recMsg:"",lastSecs:0,name:""};
+}
+function renderLab(){
+  if(!S.lab)labInit();
+  var L=S.lab, d=S.details, job=LAB[L.at];
+  L.visited[L.at]=true;
+  var dd={}; for(var k in d)dd[k]=d[k];
+  dd.name=L.name||"your name";
+  var h='<div class="eyebrow">Useful phrases · job '+(L.at+1)+' of '+LAB.length+'</div>'+
+    '<h2>'+job.icn+' '+job.job+'</h2>'+
+    '<p class="sub">'+job.goal+'</p>';
+  h+='<div class="card teal"><h3>Say these</h3>';
+  job.lines.forEach(function(ln,i){
+    h+='<p style="font-size:1.08rem;line-height:1.5'+(i===job.lines.length-1?';margin-bottom:0':'')+'">'+
+       '<span class="kv">'+(i+1)+'.</span> '+fill(ln,dd)+'</p>';
+  });
+  h+='</div>';
+  h+='<div class="card amber"><h3>🎯 Your task</h3><p style="margin-bottom:0">'+job.task+'</p></div>';
+
+  /* recorder block */
+  h+='<div class="card"><h3>🎙️ Record yourself</h3>'+
+     '<p class="note">Say the three lines. Then listen to yourself. Ask one question: '+
+     'can a person on the phone understand every word?</p>'+
+     ringHTML("labring","seconds")+
+     '<div class="row" style="justify-content:center">'+
+     '<button class="btn tealb right" data-act="labRec" type="button" id="labRecBtn">'+
+       (L.recState==="rec"?"Stop":"Start recording")+'</button>'+
+     '<button class="btn right" data-act="labPlay" type="button"'+(REC.url?"":" disabled")+'>Play it back</button>'+
+     '<button class="btn ghost right" data-act="micCheck" type="button">Check the microphone</button>'+
+     '</div>';
+  if(L.recMsg)h+='<p class="note" style="margin-top:12px;text-align:center"><b>'+L.recMsg+'</b></p>';
+  h+='</div>';
+
+  /* name field for job 1 only */
+  if(L.at===0){
+    h+='<div class="card navy"><h3>Put your own name in</h3>'+
+       '<p class="note">Type your name. The line above will change. Then it is your own sentence.</p>'+
+       '<input type="text" id="labname" value="'+(L.name||"")+'" placeholder="Type your name" style="width:280px">'+
+       ' <button class="btn tealb right" data-act="labName" type="button">Use my name</button></div>';
+  }
+  view.innerHTML=h;
+  var doneAll=Object.keys(L.visited).length===LAB.length;
+  if(doneAll){award("lab");S.done.lab=true;}
+  setBar("Say the words out loud before you go on. There are six jobs.",
+    true, L.at>0, true, L.at===LAB.length-1?(doneAll?"Finish":"Next"):"Next");
+  nav(function(){stopRecording(true);L.at--;render();},
+      function(){
+        stopRecording(true);
+        if(L.at===LAB.length-1){S.done.lab=true;award("lab");go("p1");}
+        else{L.at++;render();}
+      });
+}
+window.ACTIONS.labName=function(){
+  var v=document.getElementById("labname");
+  S.lab.name=(v&&v.value||"").trim();
+  render();
+};
+window.ACTIONS.labRec=function(){
+  var L=S.lab;
+  if(L.recState==="rec"){
+    REC.onStop=function(r){
+      L.recState="idle";
+      if(!r.ok){L.recMsg=r.msg;}
+      else{
+        L.lastSecs=r.secs;
+        award("mic");
+        addPoints(10);
+        L.recMsg="You recorded "+r.secs.toFixed(1)+" seconds. Now press Play it back. Listen to the end.";
+        if(r.secs>=60)award("minute");
+      }
+      render();
+    };
+    stopRecording(false);
+    return;
+  }
+  L.recMsg="";
+  L.recState="rec";
+  render();
+  runTimer("labring",0,null,null);
+  startRecording(
+    function(pct){ringLevel("labring",pct);},
+    function(){ var b=document.getElementById("labRecBtn"); if(b)b.textContent="Stop"; },
+    function(msg){ L.recState="idle"; L.recMsg=msg; stopTimer(); render(); }
+  );
+};
+window.ACTIONS.labPlay=function(){
+  if(!REC.url){S.lab.recMsg="Record something first.";render();return;}
+  playBack(REC.url,function(m){S.lab.recMsg=m;render();});
+};
+/* ============================================================
+   PART 6  ROLE PLAY ENGINE
+   Five steps: set up, get ready, speak, listen back, check.
+   ============================================================ */
+var LEVELS=[
+  {id:"easy", name:"Easy",   help:99, secs:150, blurb:"The full sentences stay on the screen."},
+  {id:"med",  name:"Medium", help:3,  secs:120, blurb:"Short words only. You can ask for help three times."},
+  {id:"hard", name:"Hard",   help:1,  secs:90,  blurb:"One word on each card. One help. Your partner adds a problem."}
+];
+var TIMES=[{v:0,n:"No timer"},{v:60,n:"1 minute"},{v:90,n:"90 seconds"},{v:120,n:"2 minutes"},{v:180,n:"3 minutes"}];
+
+function playInit(key){
+  var P=PLAYS[key];
+  S.play={
+    key:key, step:0, sceneIdx:0, level:"med", secs:120, role:"A",
+    helped:{}, ticked:{}, rolesPlayed:{}, spoke:0,
+    recMsg:"", recState:"idle", timerRunning:false, elapsed:0,
+    self:{}, obs:{}
+  };
+}
+function curScene(){var P=PLAYS[S.play.key];return P.scenes[S.play.sceneIdx];}
+function curLevel(){return LEVELS.filter(function(l){return l.id===S.play.level;})[0];}
+
+function renderPlay(key){
+  if(!S.play||S.play.key!==key)playInit(key);
+  var st=S.play.step;
+  if(st===0)return playSetup();
+  if(st===1)return playReady();
+  if(st===2)return playSpeak();
+  if(st===3)return playListen();
+  return playCheck();
+}
+
+/* ---------- step 0: set up ---------- */
+function playSetup(){
+  var P=PLAYS[S.play.key], d=S.details, pl=S.play;
+  var h='<div class="eyebrow">'+P.emo+' Role play · set it up</div>'+
+    '<h1>'+P.name+'</h1><p class="sub">'+P.intro+'</p>';
+
+  h+='<div class="card"><h3>1. Which conversation?</h3><div class="seg">';
+  P.scenes.forEach(function(s,i){
+    h+='<button data-act="pScene" data-i="'+i+'" aria-pressed="'+(i===pl.sceneIdx)+'" type="button">'+s.title+'</button>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="card"><h3>2. How much help do you want?</h3><div class="seg">';
+  LEVELS.forEach(function(l){
+    h+='<button data-act="pLevel" data-i="'+l.id+'" aria-pressed="'+(l.id===pl.level)+'" type="button">'+l.name+'</button>';
+  });
+  h+='</div><p class="note" style="margin-top:10px">'+curLevel().blurb+'</p></div>';
+
+  h+='<div class="card"><h3>3. How much time?</h3><div class="seg">';
+  TIMES.forEach(function(t){
+    h+='<button data-act="pTime" data-i="'+t.v+'" aria-pressed="'+(t.v===pl.secs)+'" type="button">'+t.n+'</button>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="card amber"><h3>4. The details for this round</h3>'+
+     '<p class="note">Every pair can have different numbers. So you cannot copy the pair next to you. '+
+     'Press the button and everything changes.</p>'+
+     '<table><tbody>'+
+     '<tr><th>Course</th><td class="kv">'+d.course+'</td><th>Day and date</th><td class="kv">'+d.day+' '+d.date+'</td></tr>'+
+     '<tr><th>Starts</th><td class="kv">'+d.start+'</td><th>Arrive by</th><td class="kv">'+d.arrive+'</td></tr>'+
+     '<tr><th>Where</th><td class="kv">'+d.street+', '+d.suburb+'</td><th>Still to pay</th><td class="kv">$'+d.owing+'</td></tr>'+
+     '</tbody></table>'+
+     '<div class="row" style="margin-top:12px">'+
+     '<button class="btn amberb right" data-act="pShuffle" type="button">🎲 Change the details</button></div></div>';
+
+  view.innerHTML=h;
+  setBar("Choose a job, a level and a time. Then press Get ready.",true,false,true,"Get ready");
+  nav(null,function(){S.play.step=1;render();});
+}
+window.ACTIONS.pScene=function(t){S.play.sceneIdx=parseInt(t.getAttribute("data-i"),10);render();};
+window.ACTIONS.pLevel=function(t){var id=t.getAttribute("data-i");S.play.level=id;S.play.secs=curLevel().secs;render();};
+window.ACTIONS.pTime=function(t){S.play.secs=parseInt(t.getAttribute("data-i"),10);render();};
+window.ACTIONS.pShuffle=function(){S.details=makeDetails();S.play.helped={};render();};
+
+/* ---------- step 1: get ready (both cards visible) ---------- */
+function keyWord(txt){
+  /* wrap the tokens worth noticing in a tap to reveal span */
+  return txt;
+}
+var GLOSS={
+  "photo identification":"a card with your photo on it, for example a driver licence",
+  "confirm":"tell somebody that a booking is now sure",
+  "certificate":"the paper that shows you finished the course",
+  "deposit":"the first part of the money, paid before the course",
+  "working days":"Monday to Friday, not the weekend",
+  "unit":"the number of your flat in the building",
+  "swap":"change one thing for a different thing"
+};
+function playReady(){
+  var P=PLAYS[S.play.key], sc=curScene(), d=S.details;
+  var h='<div class="eyebrow">Step 1 of 3 · get ready</div>'+
+    '<h2>'+sc.title+'</h2>'+
+    '<p class="sub">Read both cards now. In a moment the sentences will go away. '+
+    'You will see only the short words. So read carefully now.</p>';
+
+  h+='<div class="two">';
+  h+='<div class="rc a"><div class="tag a">Card A · '+P.aRole+'</div>'+
+     '<p>'+fill(sc.aSet,d)+'</p><h3>You have to:</h3><ul>';
+  sc.aTasks.forEach(function(t){h+='<li>'+t.icn+' '+fill(t.short,d)+'</li>';});
+  h+='</ul><p class="note" style="margin-top:10px">Be polite. Say your name first. Say thank you at the end.</p></div>';
+
+  h+='<div class="rc b"><div class="tag b">Card B · '+P.bRole+'</div>'+
+     '<p>'+fill(sc.bSet,d)+'</p><h3>Your answers:</h3><ul>';
+  sc.bFacts.forEach(function(f){h+='<li>'+f.icn+' '+fill(f.line,d)+'</li>';});
+  h+='</ul>';
+  if(S.play.level==="hard")h+='<div class="card red" style="margin:10px 0 0;padding:10px"><b>Card B also does this:</b> '+fill(sc.curve,d)+'</div>';
+  h+='</div></div>';
+
+  h+='<div class="card teal" style="margin-top:16px"><h3>💬 Words you will need</h3>'+
+     '<p class="note">Tap a word. You will see what it means.</p><div class="chips">';
+  Object.keys(GLOSS).forEach(function(w){
+    h+='<button class="chip" data-act="gloss" data-w="'+w+'" type="button">'+w+'</button>';
+  });
+  h+='</div><div id="glossout" class="note" style="margin-top:10px;min-height:1.4em"></div></div>';
+
+  h+='<div class="card amber"><h3>🗣️ Look at your sentences one more time</h3><div class="two">';
+  h+='<div><h3>Card A says</h3><ul style="padding-left:1.1em">';
+  sc.aTasks.forEach(function(t){h+='<li style="margin-bottom:.4em">'+fill(t.full,d)+'</li>';});
+  h+='</ul></div><div><h3>Card B says</h3><ul style="padding-left:1.1em">';
+  sc.bFacts.forEach(function(f){h+='<li style="margin-bottom:.4em">'+fill(f.line,d)+'</li>';});
+  h+='</ul></div></div></div>';
+
+  h+='<div class="card navy"><h3>Who are you this round?</h3><div class="seg">'+
+     '<button data-act="pRole" data-i="A" aria-pressed="'+(S.play.role==="A")+'" type="button">I am A</button>'+
+     '<button data-act="pRole" data-i="B" aria-pressed="'+(S.play.role==="B")+'" type="button">I am B</button>'+
+     '</div><p class="note" style="margin-top:10px">Choose with your partner. You will change roles after the first turn.</p></div>';
+
+  view.innerHTML=h;
+  setBar("Both partners read your card. Then press Start talking. Books and phones down.",
+    true,true,true,"Start talking");
+  nav(function(){S.play.step=0;render();},function(){S.play.step=2;render();});
+}
+window.ACTIONS.pRole=function(t){S.play.role=t.getAttribute("data-i");render();};
+window.ACTIONS.gloss=function(t){
+  var w=t.getAttribute("data-w");
+  var o=document.getElementById("glossout");
+  if(o)o.innerHTML="<b>"+w+"</b>: "+GLOSS[w];
+  t.classList.add("plain");
+};
+
+/* ---------- step 2: speak (cue mode) ---------- */
+function cueText(item,lvl,helped,d){
+  if(lvl==="easy")return {word:fill(item.cue,d),say:fill(item.full||item.line,d)};
+  if(lvl==="med")return {word:fill(item.cue,d),say:helped?fill(item.full||item.line,d):fill(item.short||"",d)};
+  return {word:fill(item.cue,d).split(",")[0],say:helped?fill(item.full||item.line,d):""};
+}
+function playSpeak(){
+  var P=PLAYS[S.play.key], sc=curScene(), d=S.details, pl=S.play, lv=curLevel();
+  var mine=pl.role==="A"?sc.aTasks:sc.bFacts;
+  var helpLeft=lv.help-Object.keys(pl.helped).length;
+  var h='<div class="eyebrow">Step 2 of 3 · talking now</div>'+
+    '<h2>'+(pl.role==="A"?"You are "+P.aRole:"You are "+P.bRole)+'</h2>'+
+    '<p class="sub">Now you have only the short words. Tap a card when you say that part.</p>';
+
+  h+=ringHTML("playring",pl.secs?"seconds left":"seconds");
+
+  h+='<div class="row" style="justify-content:center;margin-bottom:16px">'+
+     '<button class="btn tealb right" data-act="pTimer" type="button">'+(pl.timerRunning?"⏸ Pause":"▶ Start the timer")+'</button>'+
+     '<button class="btn right" data-act="pReset" type="button">Reset</button>'+
+     '<button class="btn ghost right" data-act="pHelp" type="button"'+(helpLeft<=0?" disabled":"")+'>'+
+       '💡 Help ('+Math.max(0,helpLeft)+' left)</button></div>';
+
+  h+='<div class="cues">';
+  mine.forEach(function(item,i){
+    var helped=!!pl.helped[i], ticked=!!pl.ticked[i];
+    var c=cueText(item,pl.level,helped,d);
+    h+='<div class="cue'+(helped?" helped":"")+(ticked?" tick":"")+'">'+
+       '<div class="icn">'+item.icn+'</div>'+
+       '<div class="word">'+c.word+'</div>'+
+       (c.say?'<div class="say">'+c.say+'</div>':'')+
+       '<button class="tapme" data-act="pTick" data-i="'+i+'" type="button">'+
+       (ticked?"✅ I said it":"Tap when you say this")+'</button></div>';
+  });
+  h+='</div>';
+
+  if(pl.role==="B"&&pl.level==="hard"){
+    h+='<div class="card red" style="margin-top:14px"><b>Your extra problem:</b> '+fill(sc.curve,d)+'</div>';
+  }
+  h+='<div class="card navy" style="margin-top:16px"><h3>The person who is listening</h3>'+
+     '<p class="note" style="margin-bottom:0">Listen for three things. Did they say their name? '+
+     'Did they ask a polite question? Did they say thank you?</p></div>';
+
+  view.innerHTML=h;
+  if(pl.timerRunning)startPlayTimer();
+  else ringSet("playring",0,pl.secs?pl.secs:0,pl.secs?"seconds left":"seconds",false);
+
+  var allTicked=Object.keys(pl.ticked).length>=mine.length;
+  if(allTicked)award("three");
+  setBar("Speak. Tap each card when you say it. Press Listen back at the end.",
+    true,true,true,"Listen back");
+  nav(function(){stopTimer();pl.timerRunning=false;pl.step=1;render();},
+      function(){stopTimer();pl.timerRunning=false;pl.rolesPlayed[pl.role]=true;pl.step=3;render();});
+}
+function startPlayTimer(){
+  var pl=S.play;
+  runTimer("playring",pl.secs||0,function(el){pl.elapsed=el;if(el>=60)award("minute");},
+    function(){pl.timerRunning=false;});
+}
+window.ACTIONS.pTimer=function(){
+  var pl=S.play;
+  pl.timerRunning=!pl.timerRunning;
+  if(!pl.timerRunning)stopTimer();
+  render();
+};
+window.ACTIONS.pReset=function(){stopTimer();S.play.timerRunning=false;S.play.ticked={};S.play.elapsed=0;render();};
+window.ACTIONS.pHelp=function(){
+  var pl=S.play, lv=curLevel();
+  var sc=curScene(), mine=pl.role==="A"?sc.aTasks:sc.bFacts;
+  if(Object.keys(pl.helped).length>=lv.help)return;
+  var i; for(i=0;i<mine.length;i++){ if(!pl.helped[i]){pl.helped[i]=true;break;} }
+  beep(520,140);
+  render();
+};
+window.ACTIONS.pTick=function(t){
+  var i=parseInt(t.getAttribute("data-i"),10);
+  var pl=S.play;
+  if(pl.ticked[i]){delete pl.ticked[i];}else{pl.ticked[i]=true;addPoints(4);beep(760,110);}
+  render();
+};
+
+/* ---------- step 3: listen back ---------- */
+function playListen(){
+  var pl=S.play;
+  var h='<div class="eyebrow">Step 3 of 3 · listen back</div>'+
+    '<h2>🎙️ Record it once more, then listen</h2>'+
+    '<p class="sub">Say the same conversation again. This time, record it. The second time is always better. '+
+    'Then listen to all of it.</p>';
+  h+=ringHTML("plring2","seconds");
+  h+='<div class="row" style="justify-content:center">'+
+     '<button class="btn tealb right" data-act="plRec" type="button">'+(pl.recState==="rec"?"Stop":"Start recording")+'</button>'+
+     '<button class="btn right" data-act="plPlay" type="button"'+(REC.url?"":" disabled")+'>Play it back</button>'+
+     '<button class="btn ghost right" data-act="micCheck" type="button">Check the microphone</button></div>';
+  if(pl.recMsg)h+='<p class="note center" style="margin-top:12px"><b>'+pl.recMsg+'</b></p>';
+  h+='<div class="card amber" style="margin-top:16px"><h3>👂 Listen and count</h3>'+
+     '<p style="margin-bottom:0">How many times did you say <b>um</b> or <b>ah</b>? How many long stops? '+
+     'This is normal. Just count. Next time, try to say a smaller number.</p></div>';
+  h+='<div class="card"><p class="note" style="margin-bottom:0">No microphone today? That is alright. '+
+     'Go to the next screen.</p></div>';
+  view.innerHTML=h;
+  setBar("Record. Listen. Then press Check how it went.",true,true,true,"Check how it went");
+  nav(function(){stopRecording(true);pl.step=2;render();},function(){stopRecording(true);pl.step=4;render();});
+}
+window.ACTIONS.plRec=function(){
+  var pl=S.play;
+  if(pl.recState==="rec"){
+    REC.onStop=function(r){
+      pl.recState="idle";
+      if(!r.ok)pl.recMsg=r.msg;
+      else{
+        award("mic"); addPoints(10);
+        if(r.secs>=60)award("minute");
+        pl.recMsg="You recorded "+r.secs.toFixed(1)+" seconds. Now listen to all of it.";
+      }
+      render();
+    };
+    stopRecording(false); return;
+  }
+  pl.recMsg=""; pl.recState="rec"; render();
+  runTimer("plring2",0,null,null);
+  startRecording(function(pct){ringLevel("plring2",pct);},null,
+    function(msg){pl.recState="idle";pl.recMsg=msg;stopTimer();render();});
+};
+window.ACTIONS.plPlay=function(){
+  if(!REC.url){S.play.recMsg="Record something first.";render();return;}
+  playBack(REC.url,function(m){S.play.recMsg=m;render();});
+};
+
+/* ---------- step 4: check + swap ---------- */
+var SELF_ROWS=[
+  {id:"name",  t:"I said my name at the start", b:"opener"},
+  {id:"polite",t:"I said Could you please or Would it be possible", b:null},
+  {id:"three", t:"I said all three things on my card", b:null},
+  {id:"again", t:"I asked again when I did not hear", b:null},
+  {id:"check", t:"I said a detail back, to check it", b:null},
+  {id:"reason",t:"I gave a reason with because or so", b:null},
+  {id:"thanks",t:"I said thank you at the end", b:"thanks"}
+];
+var OBS_ROWS=[
+  "Did they say their name?",
+  "Could you hear every word?",
+  "Did they ask a question politely?",
+  "Did they answer your question?",
+  "Did they finish in a good way?"
+];
+function playCheck(){
+  var pl=S.play, P=PLAYS[pl.key];
+  var both=pl.rolesPlayed.A&&pl.rolesPlayed.B;
+  if(both)award("swap");
+  var h='<div class="eyebrow">After the conversation</div><h2>📋 How did that go?</h2>'+
+    '<p class="sub">Tick only what is true. A wrong tick does not help you.</p>';
+
+  h+='<div class="card teal"><h3>Your own check</h3><table><thead><tr>'+
+     '<th>I can say...</th><th style="width:70px">Yes</th><th style="width:80px">Nearly</th><th style="width:80px">Not yet</th>'+
+     '</tr></thead><tbody>';
+  SELF_ROWS.forEach(function(r){
+    var v=pl.self[r.id]||"";
+    h+='<tr><td>'+r.t+'</td>'+
+      '<td><button class="tick" data-act="selfTick" data-r="'+r.id+'" data-v="y" aria-pressed="'+(v==="y")+'" type="button">✓</button></td>'+
+      '<td><button class="tick mid" data-act="selfTick" data-r="'+r.id+'" data-v="m" aria-pressed="'+(v==="m")+'" type="button">~</button></td>'+
+      '<td><button class="tick no" data-act="selfTick" data-r="'+r.id+'" data-v="n" aria-pressed="'+(v==="n")+'" type="button">✕</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  h+='<div class="card amber"><h3>Now your partner answers</h3><table><thead><tr>'+
+     '<th>Question</th><th style="width:80px">Yes</th><th style="width:80px">Not yet</th></tr></thead><tbody>';
+  OBS_ROWS.forEach(function(q,i){
+    var v=pl.obs[i]||"";
+    h+='<tr><td>'+q+'</td>'+
+      '<td><button class="tick" data-act="obsTick" data-r="'+i+'" data-v="y" aria-pressed="'+(v==="y")+'" type="button">✓</button></td>'+
+      '<td><button class="tick no" data-act="obsTick" data-r="'+i+'" data-v="n" aria-pressed="'+(v==="n")+'" type="button">✕</button></td></tr>';
+  });
+  h+='</tbody></table>'+
+     '<h3 style="margin-top:14px">Now tell your partner</h3>'+
+     '<p style="margin-bottom:0">Say ONE thing they did well. Say ONE thing to add next time. Use a full sentence.</p></div>';
+
+  h+='<div class="card navy"><h3>🔄 Now swap</h3>'+
+     '<p class="note">'+(both?"You played A and B. Well done.":"You played "+pl.role+" only. Now change and do it again.")+'</p>'+
+     '<div class="row">'+
+     '<button class="btn tealb right" data-act="pSwap" type="button">Change roles and go again</button>'+
+     '<button class="btn amberb right" data-act="pNewScene" type="button">🎲 New details and a new job</button>'+
+     '</div></div>';
+
+  view.innerHTML=h;
+  S.done[pl.key]=true;
+  var nextMode=pl.key==="p1"?"p2":"ming";
+  setBar("Change roles before you go. You learn different things from A and B.",
+    true,true,true,pl.key==="p1"?"Go to role play 2":"Go to the mingle");
+  nav(function(){pl.step=3;render();},function(){go(nextMode);});
+}
+window.ACTIONS.selfTick=function(t){
+  var r=t.getAttribute("data-r"),v=t.getAttribute("data-v"),pl=S.play;
+  pl.self[r]=(pl.self[r]===v)?"":v;
+  var row=SELF_ROWS.filter(function(x){return x.id===r;})[0];
+  if(row&&row.b&&pl.self[r]==="y"){award(row.b);addPoints(3);}
+  render();
+};
+window.ACTIONS.obsTick=function(t){
+  var r=parseInt(t.getAttribute("data-r"),10),v=t.getAttribute("data-v"),pl=S.play;
+  pl.obs[r]=(pl.obs[r]===v)?"":v;
+  render();
+};
+window.ACTIONS.pSwap=function(){
+  var pl=S.play;
+  pl.role=pl.role==="A"?"B":"A";
+  pl.ticked={}; pl.helped={}; pl.elapsed=0; pl.timerRunning=false; pl.step=1;
+  render();
+};
+window.ACTIONS.pNewScene=function(){
+  var pl=S.play, P=PLAYS[pl.key];
+  S.details=makeDetails();
+  pl.sceneIdx=(pl.sceneIdx+1)%P.scenes.length;
+  pl.ticked={}; pl.helped={}; pl.self={}; pl.obs={}; pl.step=1; pl.timerRunning=false;
+  render();
+};
+/* ============================================================
+   PART 7  MINGLE MACHINE  +  FINAL CHECK
+   ============================================================ */
+function mingInit(){
+  S.ming={
+    view:"names", names:[], sub:"pairs",
+    round:0, pairs:[], mission:0, met:{}, secs:90, running:false,
+    board:{}, missionSeq:shuffle(ROUND_MISSIONS.map(function(_,i){return i;})),
+    bingoSeq:shuffle(BINGO.map(function(_,i){return i;})), pickFor:-1
+  };
+}
+function metKey(a,b){return [a,b].sort().join("||");}
+
+function renderMingle(){
+  if(!S.ming)mingInit();
+  var M=S.ming;
+  if(M.view==="names")return mingNames();
+  if(M.view==="pick")return mingPick();
+  if(M.view==="pairs")return mingPairs();
+  if(M.view==="board")return mingBoard();
+  mingNames();
+}
+
+/* ---------- names ---------- */
+function mingNames(){
+  var M=S.ming;
+  var h='<div class="eyebrow">🤝 Step 5 · the whole class</div>'+
+    '<h1>Talk to everyone</h1>'+
+    '<p class="sub">Type the name of everybody in the room. You get new partners in every round. '+
+    'Nobody talks to the same person two times. Nothing is saved when you close this page.</p>';
+  h+='<div class="card"><h3>Who is here today?</h3>'+
+     '<div class="row"><input type="text" id="nmin" placeholder="Type a name, then press Add" style="flex:1 1 240px">'+
+     '<button class="btn tealb right" data-act="mAdd" type="button">Add</button></div>';
+  if(M.names.length){
+    h+='<div class="chips">';
+    M.names.forEach(function(n,i){
+      h+='<button class="chip" data-act="mDel" data-i="'+i+'" type="button">'+n+' <span class="x">✕</span></button>';
+    });
+    h+='</div><p class="note" style="margin-top:10px"><span class="kv">'+M.names.length+'</span> in the room. '+
+       'Tap a name to remove it.</p>';
+  }else{
+    h+='<p class="note" style="margin-top:10px">No names yet. Add at least four.</p>';
+  }
+  h+='<div class="row" style="margin-top:12px">'+
+     '<button class="btn ghost right" data-act="mQuick" type="button">Add Student 1 to 12 quickly</button>'+
+     (M.names.length?'<button class="btn ghost right" data-act="mClear" type="button">Clear the list</button>':'')+
+     '</div></div>';
+  view.innerHTML=h;
+  var inp=document.getElementById("nmin");
+  if(inp){
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();window.ACTIONS.mAdd();}});
+    inp.focus();
+  }
+  setBar("Add all the names. Then choose an activity.",true,true,M.names.length>=4,"Choose an activity");
+  nav(function(){go("home");},function(){M.view="pick";render();});
+}
+window.ACTIONS.mAdd=function(){
+  var inp=document.getElementById("nmin");
+  var v=(inp&&inp.value||"").trim();
+  if(!v)return;
+  var M=S.ming;
+  if(M.names.some(function(n){return n.toLowerCase()===v.toLowerCase();})){
+    inp.value=""; return;
+  }
+  M.names.push(v);
+  render();
+};
+window.ACTIONS.mDel=function(t){S.ming.names.splice(parseInt(t.getAttribute("data-i"),10),1);render();};
+window.ACTIONS.mClear=function(){S.ming.names=[];S.ming.met={};S.ming.round=0;render();};
+window.ACTIONS.mQuick=function(){
+  var M=S.ming,i;
+  for(i=1;i<=12;i++){var n="Student "+i;if(M.names.indexOf(n)<0)M.names.push(n);}
+  render();
+};
+
+/* ---------- pick an activity ---------- */
+function mingPick(){
+  var M=S.ming;
+  var h='<div class="eyebrow">🤝 Talk to everyone</div><h2>Two activities</h2>'+
+    '<p class="sub"><span class="kv">'+M.names.length+'</span> people in the room.</p>'+
+    '<div class="mgrid">'+
+    '<button class="mcard" data-act="mGoPairs" type="button"><div class="em">🔄</div>'+
+      '<div class="step">Everyone sits</div><div class="ttl">New partner every round</div>'+
+      '<div class="desc">You get a partner and a job. You have 60 seconds. After five rounds you have '+
+      'talked to five different people.</div>'+
+      '<div class="mins">about 12 minutes</div></button>'+
+    '<button class="mcard" data-act="mGoBoard" type="button"><div class="em">🎯</div>'+
+      '<div class="step">Everyone walks</div><div class="ttl">Find someone who</div>'+
+      '<div class="desc">Nine jobs on the board. Walk around and do a job with somebody. Then come back '+
+      'and the teacher adds the name.</div>'+
+      '<div class="mins">about 15 minutes</div></button>'+
+    '</div>';
+  h+='<div class="card teal" style="margin-top:16px"><h3>How to use the screen</h3>'+
+     '<p class="note" style="margin-bottom:0">Put this on the big screen. Students do not need a phone or a '+
+     'computer. You tap, they talk.</p></div>';
+  view.innerHTML=h;
+  setBar("Choose one. You can do the other one later.",true,true,false,"Next");
+  nav(function(){M.view="names";render();},null);
+}
+window.ACTIONS.mGoPairs=function(){S.ming.sub="pairs";S.ming.view="pairs";if(!S.ming.pairs.length)dealRound();render();};
+window.ACTIONS.mGoBoard=function(){S.ming.sub="board";S.ming.view="board";render();};
+
+/* ---------- pairing engine ---------- */
+function dealRound(){
+  var M=S.ming;
+  var best=null,bestCost=Infinity,attempt;
+  for(attempt=0;attempt<400;attempt++){
+    var pool=shuffle(M.names), out=[], cost=0, i;
+    while(pool.length>=2){
+      var a=pool.shift();
+      /* prefer a partner this person has not met */
+      var idx=-1,j;
+      for(j=0;j<pool.length;j++){ if(!M.met[metKey(a,pool[j])]){idx=j;break;} }
+      if(idx<0){idx=0;cost++;}
+      var b=pool.splice(idx,1)[0];
+      out.push([a,b]);
+    }
+    if(pool.length===1&&out.length){ out[out.length-1].push(pool.shift()); }
+    else if(pool.length===1){ out.push([pool.shift()]); }
+    if(cost<bestCost){bestCost=cost;best=out;}
+    if(cost===0)break;
+  }
+  M.pairs=best||[];
+  M.pairs.forEach(function(p){
+    var i,j;
+    for(i=0;i<p.length;i++)for(j=i+1;j<p.length;j++)M.met[metKey(p[i],p[j])]=true;
+  });
+  M.round++;
+  M.mission=(M.round-1)%M.missionSeq.length;
+  M.running=false;
+  if(M.round>=5)award("five");
+}
+function mingPairs(){
+  var M=S.ming, mi=ROUND_MISSIONS[M.missionSeq[M.mission]];
+  var totalPossible=M.names.length*(M.names.length-1)/2;
+  var metCount=Object.keys(M.met).length;
+  var h='<div class="eyebrow">Round '+M.round+' · '+M.names.length+' people</div>'+
+    '<h2>'+mi.icn+' '+mi.t+'</h2>'+
+    '<p class="sub">'+mi.d+'</p>';
+  if(mi.extra){
+    h+='<div class="card amber"><h3>On the board</h3>'+
+       '<p><span class="kv">Subject line 1:</span> '+mi.extra[0]+'</p>'+
+       '<p style="margin-bottom:0"><span class="kv">Subject line 2:</span> '+mi.extra[1]+'</p></div>';
+  }
+  h+='<div class="card teal"><h3>You must do this</h3><div class="chips">';
+  mi.must.forEach(function(m){h+='<span class="chip plain">✓ '+m+'</span>';});
+  h+='</div></div>';
+
+  h+=ringHTML("mring",M.secs?"seconds left":"seconds");
+  h+='<div class="row" style="justify-content:center;margin-bottom:16px">'+
+     '<button class="btn tealb right" data-act="mTimer" type="button">'+(M.running?"⏸ Pause":"▶ Start")+'</button>'+
+     '<div class="seg" style="margin-left:6px">';
+  [60,90,120].forEach(function(v){
+    h+='<button data-act="mSecs" data-i="'+v+'" aria-pressed="'+(M.secs===v)+'" type="button">'+v+'s</button>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="pairs">';
+  M.pairs.forEach(function(p,i){
+    h+='<div class="pair'+(p.length===3?" trio":"")+'"><div class="no">Pair '+(i+1)+(p.length===3?" · three":"")+'</div>';
+    p.forEach(function(n,j){
+      h+='<div class="nm">'+n+'</div>'+(j<p.length-1?'<div class="amp">and</div>':'');
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="card navy" style="margin-top:16px">'+
+     '<p class="note" style="margin-bottom:0">Different pairs so far: <span class="kv">'+metCount+' of '+totalPossible+'</span>. '+
+     'When these two numbers are the same, everybody has talked to everybody.</p></div>';
+  h+='<div class="row" style="margin-top:14px">'+
+     '<button class="btn amberb right" data-act="mNext" type="button">🔄 Next round</button>'+
+     '<button class="btn ghost right" data-act="mReset" type="button">Start again</button></div>';
+  view.innerHTML=h;
+  if(M.running)runTimer("mring",M.secs,null,function(){M.running=false;});
+  else ringSet("mring",0,M.secs,"seconds left",false);
+  setBar("Read the job out loud. Start the timer. Then press Next round.",true,true,true,"Find someone who");
+  nav(function(){stopTimer();M.view="pick";render();},function(){stopTimer();M.sub="board";M.view="board";render();});
+}
+window.ACTIONS.mTimer=function(){var M=S.ming;M.running=!M.running;if(!M.running)stopTimer();render();};
+window.ACTIONS.mSecs=function(t){S.ming.secs=parseInt(t.getAttribute("data-i"),10);stopTimer();S.ming.running=false;render();};
+window.ACTIONS.mNext=function(){stopTimer();dealRound();addPoints(5);render();};
+window.ACTIONS.mReset=function(){stopTimer();var M=S.ming;M.met={};M.round=0;M.pairs=[];dealRound();render();};
+
+/* ---------- find someone who ---------- */
+var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function mingBoard(){
+  var M=S.ming;
+  var filled=Object.keys(M.board).length;
+  var hot={};
+  LINES.forEach(function(L){
+    if(L.every(function(i){return M.board[i];}))L.forEach(function(i){hot[i]=true;});
+  });
+  var h='<div class="eyebrow">🎯 Find someone who</div>'+
+    '<h2>Nine jobs. Nine different people.</h2>'+
+    '<p class="sub">Students walk around. They do a job with one person. Then they come back and tell you. '+
+    'Tap the square and choose the name. You can use each name one time only.</p>';
+  h+='<div class="board">';
+  BINGO.forEach(function(_,i){
+    var srcIdx=M.bingoSeq[i];
+    var who=M.board[i];
+    h+='<button class="sq'+(who?" filled":"")+(hot[i]?" line":"")+'" data-act="mSq" data-i="'+i+'" type="button">'+
+       '<div>'+BINGO[srcIdx]+'</div>'+(who?'<div class="who">✅ '+who+'</div>':'<div class="note">tap to add a name</div>')+
+       '</button>';
+  });
+  h+='</div>';
+  h+='<div class="card teal" style="margin-top:16px"><p class="note" style="margin-bottom:0">'+
+     'Filled: <span class="kv">'+filled+' of 9</span>. '+
+     (Object.keys(hot).length?'You have a full line. Well done.':'A full line turns orange.')+
+     '</p></div>';
+  h+='<div class="row" style="margin-top:14px">'+
+     '<button class="btn ghost right" data-act="mBoardReset" type="button">Clear the board</button>'+
+     '<button class="btn ghost right" data-act="mBoardShuffle" type="button">🎲 New jobs</button></div>';
+  view.innerHTML=h;
+  if(filled===9){award("board");S.done.ming=true;}
+  setBar("Tap a square when a student comes back. Fill all nine squares to finish.",
+    true,true,true,"Finish the mingle");
+  nav(function(){M.view="pick";render();},function(){if(filled===9)confetti();go("check");});
+}
+window.ACTIONS.mSq=function(t){
+  var i=parseInt(t.getAttribute("data-i"),10), M=S.ming;
+  if(M.board[i]){delete M.board[i];render();return;}
+  var used={}; Object.keys(M.board).forEach(function(k){used[M.board[k]]=true;});
+  var free=M.names.filter(function(n){return !used[n];});
+  if(!free.length){openModal('<h2>Every name is used</h2><p>Remove a name from a square first, or add more names.</p>'+
+    '<button class="btn solid right" data-close="1" type="button">Close</button>');return;}
+  var h='<h2>Who did this job?</h2><p class="note">'+BINGO[M.bingoSeq[i]]+'</p><div class="chips">';
+  free.forEach(function(n){h+='<button class="chip" data-act="mSqName" data-i="'+i+'" data-n="'+n+'" type="button">'+n+'</button>';});
+  h+='</div><div class="row" style="margin-top:14px"><button class="btn ghost right" data-close="1" type="button">Cancel</button></div>';
+  openModal(h);
+};
+window.ACTIONS.mSqName=function(t){
+  var i=parseInt(t.getAttribute("data-i"),10);
+  S.ming.board[i]=t.getAttribute("data-n");
+  addPoints(5); beep(820,140);
+  closeModal(); render();
+  if(Object.keys(S.ming.board).length===9)confetti();
+};
+window.ACTIONS.mBoardReset=function(){S.ming.board={};render();};
+window.ACTIONS.mBoardShuffle=function(){S.ming.bingoSeq=shuffle(BINGO.map(function(_,i){return i;}));S.ming.board={};render();};
+
+/* ============================================================
+   FINAL CHECK
+   ============================================================ */
+var FINAL_ROWS=[
+ "start a phone call and say my name",
+ "ask a polite question with Could you please",
+ "ask somebody to say something again",
+ "say a detail back, to check it",
+ "give a reason with because or so",
+ "ask to change a time or a date",
+ "say no to somebody in a kind way",
+ "finish with a thank you"
+];
+function renderCheck(){
+  if(!S.check)S.check={rows:{},three:["","",""]};
+  var C=S.check;
+  var earned=Object.keys(S.badges).length;
+  var h='<div class="eyebrow">📋 Step 6</div><h1>How did I go today?</h1>'+
+    '<p class="sub">Tick one box on every line. Tick only what is true. This shows you what to practise. '+
+    'It shows your teacher what to do again next week.</p>';
+  h+='<div class="card"><table><thead><tr><th>I can...</th>'+
+     '<th style="width:70px">Yes</th><th style="width:80px">Nearly</th><th style="width:80px">Not yet</th>'+
+     '</tr></thead><tbody>';
+  FINAL_ROWS.forEach(function(r,i){
+    var v=C.rows[i]||"";
+    h+='<tr><td>'+r+'</td>'+
+      '<td><button class="tick" data-act="fTick" data-r="'+i+'" data-v="y" aria-pressed="'+(v==="y")+'" type="button">✓</button></td>'+
+      '<td><button class="tick mid" data-act="fTick" data-r="'+i+'" data-v="m" aria-pressed="'+(v==="m")+'" type="button">~</button></td>'+
+      '<td><button class="tick no" data-act="fTick" data-r="'+i+'" data-v="n" aria-pressed="'+(v==="n")+'" type="button">✕</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  h+='<div class="card amber"><h3>Three, two, one</h3>'+
+     '<p><b>THREE</b> polite phrases I will use: <input type="text" id="f0" value="'+(C.three[0]||"")+'" style="width:100%"></p>'+
+     '<p><b>TWO</b> things I say when I cannot hear: <input type="text" id="f1" value="'+(C.three[1]||"")+'" style="width:100%"></p>'+
+     '<p style="margin-bottom:0"><b>ONE</b> thing I will practise this week: '+
+     '<input type="text" id="f2" value="'+(C.three[2]||"")+'" style="width:100%"></p></div>';
+
+  var yes=Object.keys(C.rows).filter(function(k){return C.rows[k]==="y";}).length;
+  h+='<div class="card teal center"><h3>Today</h3>'+
+     '<p style="font-size:1.3rem;margin-bottom:4px"><span class="kv">'+S.points+'</span> speaking points · '+
+     '<span class="kv">'+earned+'</span> of 10 badges · <span class="kv">'+yes+'</span> of 8 skills ticked yes</p>'+
+     '<p class="note" style="margin-bottom:0">Nothing is saved. Copy your three, two, one onto paper before you go.</p></div>';
+
+  h+='<div class="shelf" style="margin-top:16px">';
+  BADGES.forEach(function(b){
+    h+='<div class="bdg'+(S.badges[b.id]?' on':'')+'"><div class="e">'+b.e+'</div>'+
+       '<div class="n">'+b.n+'</div><div class="h">'+b.h+'</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="row" style="margin-top:16px">'+
+     '<button class="btn tealb right" data-act="fCheer" type="button">🎉 Finish</button>'+
+     '<button class="btn ghost right" data-go="home" type="button">Back to the menu</button></div>';
+  view.innerHTML=h;
+  [0,1,2].forEach(function(i){
+    var el=document.getElementById("f"+i);
+    if(el)el.addEventListener("input",function(){C.three[i]=el.value;});
+  });
+  S.done.check=true;
+  setBar("This is the last screen. Write your three, two, one. Then press Finish.",false);
+}
+window.ACTIONS.fTick=function(t){
+  var r=t.getAttribute("data-r"),v=t.getAttribute("data-v");
+  S.check.rows[r]=(S.check.rows[r]===v)?"":v;
+  render();
+};
+window.ACTIONS.fCheer=function(){confetti();beep(660,180);setTimeout(function(){beep(880,320);},180);};
+
+/* ---------- boot ---------- */
+paintBadges();
+counterEl.textContent="0 pts";
+go("home");
+</script>
+</body>
+</html>
